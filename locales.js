@@ -2,6 +2,7 @@
 
 const messages = {
   "en": {
+    "feedback": "Report issue / suggestion / wish",
     "name": "English",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
@@ -39,6 +40,7 @@ const messages = {
     "shareText": "SignLocal — 100% local offline PDF signing & photo-to-transparent stamp tool. Zero uploads."
   },
   "zh-TW": {
+    "feedback": "回報問題／建議／敲碗",
     "name": "繁體中文",
     "pastTitle": "歷史版本",
     "pastCurrent": "目前版本",
@@ -76,6 +78,7 @@ const messages = {
     "shareText": "SignLocal — 100% 本機離線 PDF 簽名與拍照秒變透明印章，文件完全不傳雲端。"
   },
   "zh-CN": {
+    "feedback": "反馈问题／建议／许愿",
     "name": "简体中文",
     "pastTitle": "历史版本",
     "pastCurrent": "当前版本",
@@ -113,6 +116,7 @@ const messages = {
     "shareText": "SignLocal — 100% 本地离线 PDF 签名与拍照变透明印章。"
   },
   "ja": {
+    "feedback": "不具合報告・ご提案・リクエスト",
     "name": "日本語",
     "pastTitle": "バージョン履歴",
     "pastCurrent": "現在のバージョン",
@@ -150,6 +154,7 @@ const messages = {
     "shareText": "SignLocal — 100% ローカル・オフラインの PDF 署名＆透明ハンコ作成ツール。"
   },
   "ko": {
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
     "name": "한국어",
     "pastTitle": "버전 기록",
     "pastCurrent": "현재 버전",
@@ -187,6 +192,7 @@ const messages = {
     "shareText": "SignLocal — 100% 로컬 오프라인 PDF 서명 및 투명 도장 도구."
   },
   "es": {
+    "feedback": "Reportar problema / sugerencia / idea",
     "name": "Español",
     "pastTitle": "Historial de versiones",
     "pastCurrent": "Versión actual",
@@ -224,6 +230,7 @@ const messages = {
     "shareText": "SignLocal — Firma de PDF y sello transparente 100% local y sin conexión."
   },
   "pt": {
+    "feedback": "Relatar problema / sugestão / ideia",
     "name": "Português",
     "pastTitle": "Histórico de versões",
     "pastCurrent": "Versão atual",
@@ -261,6 +268,7 @@ const messages = {
     "shareText": "SignLocal — Assinatura de PDF e carimbo transparente 100% local e offline."
   },
   "fr": {
+    "feedback": "Signaler un bug / suggestion / idée",
     "name": "Français",
     "pastTitle": "Historique des versions",
     "pastCurrent": "Version actuelle",
@@ -298,6 +306,7 @@ const messages = {
     "shareText": "SignLocal — Signature PDF et tampon transparent 100 % local et hors ligne."
   },
   "de": {
+    "feedback": "Problem melden / Vorschlag / Wunsch",
     "name": "Deutsch",
     "pastTitle": "Versionsverlauf",
     "pastCurrent": "Aktuelle Version",
@@ -335,6 +344,7 @@ const messages = {
     "shareText": "SignLocal — 100 % lokale Offline-PDF-Signatur & transparenter Stempel."
   },
   "it": {
+    "feedback": "Segnala problema / suggerimento / idea",
     "name": "Italiano",
     "pastTitle": "Cronologia versioni",
     "pastCurrent": "Versione attuale",
@@ -372,6 +382,7 @@ const messages = {
     "shareText": "SignLocal — Firma PDF e timbro trasparente 100% locale e offline."
   },
   "ru": {
+    "feedback": "Сообщить о проблеме / идея / пожелание",
     "name": "Русский",
     "pastTitle": "История версий",
     "pastCurrent": "Текущая версия",
@@ -409,6 +420,7 @@ const messages = {
     "shareText": "SignLocal — подпись PDF и прозрачная печать 100% локально и офлайн."
   },
   "tr": {
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
     "name": "Türkçe",
     "pastTitle": "Sürüm geçmişi",
     "pastCurrent": "Geçerli sürüm",
@@ -446,6 +458,7 @@ const messages = {
     "shareText": "SignLocal — %100 yerel ve çevrimdışı PDF imzalama ve şeffaf kaşe aracı."
   },
   "ar": {
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
     "name": "العربية",
     "pastTitle": "سجل الإصدارات",
     "pastCurrent": "الإصدار الحالي",
@@ -483,6 +496,7 @@ const messages = {
     "shareText": "SignLocal — توقيع PDF وختم شفاف محلي بالكامل ودون اتصال."
   },
   "hi": {
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
     "name": "हिन्दी",
     "pastTitle": "संस्करण इतिहास",
     "pastCurrent": "मौजूदा संस्करण",
@@ -520,6 +534,7 @@ const messages = {
     "shareText": "SignLocal — 100% लोकल ऑफ़लाइन PDF हस्ताक्षर व पारदर्शी मुहर टूल।"
   },
   "bn": {
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
     "name": "বাংলা",
     "pastTitle": "সংস্করণের ইতিহাস",
     "pastCurrent": "বর্তমান সংস্করণ",
@@ -557,6 +572,7 @@ const messages = {
     "shareText": "SignLocal — ১০০% লোকাল অফলাইন PDF স্বাক্ষর ও স্বচ্ছ সিল টুল।"
   },
   "id": {
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
     "name": "Bahasa Indonesia",
     "pastTitle": "Riwayat versi",
     "pastCurrent": "Versi saat ini",
@@ -594,6 +610,7 @@ const messages = {
     "shareText": "SignLocal — Tanda tangan PDF & stempel transparan 100% lokal luring."
   },
   "vi": {
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
     "name": "Tiếng Việt",
     "pastTitle": "Lịch sử phiên bản",
     "pastCurrent": "Phiên bản hiện tại",
@@ -631,6 +648,7 @@ const messages = {
     "shareText": "SignLocal — Ký PDF & đóng dấu trong suốt 100% cục bộ ngoại tuyến."
   },
   "th": {
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
     "name": "ไทย",
     "pastTitle": "ประวัติเวอร์ชัน",
     "pastCurrent": "เวอร์ชันปัจจุบัน",
