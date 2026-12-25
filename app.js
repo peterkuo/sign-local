@@ -25,6 +25,21 @@
   let lastCleared = null;
   let lastExportPdfUrl = null;
   let lastExportPngUrl = null;
+  let editingTextItemId = null;
+  let textNoteColor = '#111827';
+  const measureCanvas = document.createElement('canvas');
+  const measureCtx = measureCanvas.getContext('2d');
+  const TEXT_FONT_FAMILY = '"Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif';
+
+  function textWidthRatio(text) {
+    measureCtx.font = '700 64px ' + TEXT_FONT_FAMILY;
+    return Math.max(0.7, measureCtx.measureText(text).width / 64);
+  }
+
+  function computeTextAspect(text) {
+    if (text === '✓') return 1;
+    return Math.max(1.2, Math.min(18, (textWidthRatio(text) + 0.35) / 1.25));
+  }
 
   // Exposed for site.js update guard
   window.hasActiveWork = () => {
@@ -165,14 +180,26 @@
       const key = el.getAttribute('data-html');
       if (key) el.innerHTML = t(key);
     });
+    document.querySelectorAll('[data-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-placeholder');
+      if (key) el.setAttribute('placeholder', t(key));
+    });
 
     // Accessible labels
     languageSelect.setAttribute('aria-label', t('language'));
     document.getElementById('help').setAttribute('aria-label', t('help'));
     document.getElementById('close').setAttribute('aria-label', t('close'));
     document.getElementById('privacyBtn').setAttribute('aria-label', t('privacyAria'));
+    document.getElementById('thresholdSlider').setAttribute('aria-label', t('thresholdLabel'));
+    document.getElementById('puritySlider').setAttribute('aria-label', t('purityLabel'));
     document.querySelectorAll('.modal-close').forEach(btn => btn.setAttribute('aria-label', t('close')));
     moreAppsLink.setAttribute('aria-label', t('moreAppsAria'));
+    const textHeading = document.getElementById('textModalHeading');
+    const textInsertBtn = document.getElementById('textInsertBtn');
+    if (textHeading && textInsertBtn) {
+      textHeading.textContent = t(editingTextItemId ? 'textEditModalTitle' : 'textModalTitle');
+      textInsertBtn.textContent = t(editingTextItemId ? 'textUpdateBtn' : 'textInsertBtn');
+    }
 
     if (docMode === 'demo') {
       docFileNameEl.textContent = t('defaultFileName');
@@ -204,7 +231,9 @@
     const W = docCanvas.width;
     const H = docCanvas.height;
     const ctx = docCtx;
-    const isZh = currentLang === 'zh-TW' || currentLang === 'zh-CN';
+    const isZhTW = currentLang === 'zh-TW';
+    const isZhCN = currentLang === 'zh-CN';
+    const pickLang = (en, tw, cn) => (isZhTW ? tw : isZhCN ? cn : en);
 
     ctx.save();
     ctx.fillStyle = '#FFFFFF';
@@ -214,10 +243,10 @@
     ctx.fillRect(88, 76, W - 176, 5);
 
     ctx.fillStyle = '#111827';
-    ctx.font = isZh ? '700 40px "Noto Serif TC", Georgia, serif' : '700 34px Georgia, serif';
+    ctx.font = (isZhTW || isZhCN) ? '700 40px "Noto Serif TC", Georgia, serif' : '700 34px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText(
-      isZh ? '勞務報酬單暨專案合作合約書' : 'INDEPENDENT SERVICE AGREEMENT & INVOICE',
+      pickLang('INDEPENDENT SERVICE AGREEMENT & INVOICE', '勞務報酬單暨專案合作合約書', '劳务报酬单暨项目合作合同书'),
       W / 2,
       152
     );
@@ -225,7 +254,7 @@
     ctx.fillStyle = '#6B7280';
     ctx.font = '500 18px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif';
     ctx.fillText(
-      isZh ? '合約編號：SL-2026-0418　｜　第 1 頁（共 1 頁）' : 'Contract No.: SL-2026-0418  |  Page 1 of 1',
+      pickLang('Contract No.: SL-2026-0418  |  Page 1 of 1', '合約編號：SL-2026-0418　｜　第 1 頁（共 1 頁）', '合同编号：SL-2026-0418　｜　第 1 页（共 1 页）'),
       W / 2,
       192
     );
@@ -252,40 +281,54 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#111827';
     ctx.font = '700 20px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillText(isZh ? '甲方（委任單位）' : 'Party A (Client)', left + 22, y + 29);
-    ctx.fillText(isZh ? '乙方（受任人 / 領款人）' : 'Party B (Contractor)', left + contentW / 2 + 22, y + 29);
+    ctx.fillText(pickLang('Party A (Client)', '甲方（委任單位）', '甲方（委托单位）'), left + 22, y + 29);
+    ctx.fillText(pickLang('Party B (Contractor)', '乙方（受任人 / 領款人）', '乙方（受托人 / 收款人）'), left + contentW / 2 + 22, y + 29);
 
     ctx.font = '500 19px -apple-system, "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#374151';
-    const partyALines = isZh
+    const partyALines = isZhTW
       ? ['公司名稱：星辰數位創意有限公司', '統一編號：90482715', '聯絡地址：台北市信義區松仁路 89 號 12 樓']
-      : ['Company: Starlight Digital Studio Ltd.', 'Tax ID: 90482715', 'Address: 12F, No. 89, Songren Rd., Taipei'];
-    const partyBLines = isZh
+      : isZhCN
+        ? ['公司名称：星辰数字创意有限公司', '统一编号：90482715', '联系地址：上海市静安区南京西路 89 号 12 楼']
+        : ['Company: Starlight Digital Studio Ltd.', 'Tax ID: 90482715', 'Address: 12F, No. 89, Songren Rd., Taipei'];
+    const partyBLines = isZhTW
       ? ['姓　　名：林語晨（獨立設計顧問）', '身分字號：A2284****9', '專案期間：2026/04/01 — 2026/04/30']
-      : ['Name: Yu-Chen Lin (Design Consultant)', 'ID No.: A2284****9', 'Period: Apr 01, 2026 — Apr 30, 2026'];
+      : isZhCN
+        ? ['姓　　名：林语晨（独立设计顾问）', '证件号码：A2284****9', '项目期间：2026/04/01 — 2026/04/30']
+        : ['Name: Yu-Chen Lin (Design Consultant)', 'ID No.: A2284****9', 'Period: Apr 01, 2026 — Apr 30, 2026'];
     partyALines.forEach((line, idx) => ctx.fillText(line, left + 22, y + 80 + idx * 34));
     partyBLines.forEach((line, idx) => ctx.fillText(line, left + contentW / 2 + 22, y + 80 + idx * 34));
 
     y = 454;
     ctx.fillStyle = '#111827';
     ctx.font = '700 22px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillText(isZh ? '一、專案交付項目與報酬明細' : '1. Deliverables & Compensation Breakdown', left, y);
+    ctx.fillText(pickLang('1. Deliverables & Compensation Breakdown', '一、專案交付項目與報酬明細', '一、项目交付内容与报酬明细'), left, y);
 
     y += 22;
     const rowH = 54;
     const colWidths = [90, 560, 170, contentW - 820];
-    const headers = isZh ? ['項次', '工作內容說明', '規格 / 數量', '金額 (NTD)'] : ['#', 'Description of Services', 'Qty / Unit', 'Amount (NTD)'];
-    const rows = isZh
+    const headers = isZhTW
+      ? ['項次', '工作內容說明', '規格 / 數量', '金額 (NTD)']
+      : isZhCN
+        ? ['项次', '工作内容说明', '规格 / 数量', '金额 (NTD)']
+        : ['#', 'Description of Services', 'Qty / Unit', 'Amount (NTD)'];
+    const rows = isZhTW
       ? [
           ['01', 'Web App 互動式原型設計 (桌面與手機版)', '1 式', 'NT$ 38,000'],
           ['02', 'UI/UX 設計系統規範與元件定義', '1 份', 'NT$ 22,000'],
           ['—', '依法代扣所得稅 (10%，給付總額達起扣點)', '10%', '- NT$ 6,000']
         ]
-      : [
-          ['01', 'Interactive Web App Prototype (Desktop & Mobile)', '1 Lot', 'NT$ 38,000'],
-          ['02', 'UI/UX Design System Spec & Components', '1 Doc', 'NT$ 22,000'],
-          ['—', 'Statutory Withholding Tax (10%)', '10%', '- NT$ 6,000']
-        ];
+      : isZhCN
+        ? [
+            ['01', 'Web App 交互原型设计 (桌面与手机版)', '1 项', 'NT$ 38,000'],
+            ['02', 'UI/UX 设计系统规范与组件定义', '1 份', 'NT$ 22,000'],
+            ['—', '依法代扣所得税 (10%)', '10%', '- NT$ 6,000']
+          ]
+        : [
+            ['01', 'Interactive Web App Prototype (Desktop & Mobile)', '1 Lot', 'NT$ 38,000'],
+            ['02', 'UI/UX Design System Spec & Components', '1 Doc', 'NT$ 22,000'],
+            ['—', 'Statutory Withholding Tax (10%)', '10%', '- NT$ 6,000']
+          ];
 
     ctx.fillStyle = '#111827';
     ctx.fillRect(left, y, contentW, rowH);
@@ -324,7 +367,7 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#111827';
     ctx.font = '700 20px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillText(isZh ? '實付淨額合計（新臺幣伍萬肆仟元整）' : 'Net Payable Total (NTD Fifty-Four Thousand Only)', left + 22, y + 38);
+    ctx.fillText(pickLang('Net Payable Total (NTD Fifty-Four Thousand Only)', '實付淨額合計（新臺幣伍萬肆仟元整）', '实付净额合计（新台币伍万肆仟元整）'), left + 22, y + 38);
     ctx.textAlign = 'right';
     ctx.font = '800 24px -apple-system, monospace';
     ctx.fillText('NT$ 54,000', left + contentW - 20, y + 39);
@@ -333,21 +376,27 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#111827';
     ctx.font = '700 22px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillText(isZh ? '二、智慧財產權與保密約定' : '2. Intellectual Property & Confidentiality', left, y);
+    ctx.fillText(pickLang('2. Intellectual Property & Confidentiality', '二、智慧財產權與保密約定', '二、知识产权与保密约定'), left, y);
 
     ctx.fillStyle = '#4B5563';
     ctx.font = '400 18px -apple-system, "Noto Sans TC", sans-serif';
-    const clauses = isZh
+    const clauses = isZhTW
       ? [
           '1. 乙方依本合約完成之交付成果，於甲方依約付清全額報酬後，其著作財產權歸甲方所有。',
           '2. 雙方對於因履行本合約所知悉之他方商業機密與技術資料，均負有嚴格保密義務。',
           '3. 本文件經雙方簽章確認後即具同等法律效力，電子簽署影本與正本具相同效力。'
         ]
-      : [
-          '1. Upon full payment by Party A, all intellectual property rights of the deliverables transfer to Party A.',
-          '2. Both parties agree to keep all proprietary project materials strictly confidential.',
-          '3. Electronic signatures and transparent digital stamps affixed hereto carry full binding effect.'
-        ];
+      : isZhCN
+        ? [
+            '1. 乙方依本合同完成之交付成果，于甲方依约付清全额报酬后，其著作财产权归甲方所有。',
+            '2. 双方对于因履行本合同所知悉之他方商业机密与技术资料，均负有严格保密义务。',
+            '3. 本文件经双方签章确认后即具同等法律效力，电子签署影本与正本具相同效力。'
+          ]
+        : [
+            '1. Upon full payment by Party A, all intellectual property rights of the deliverables transfer to Party A.',
+            '2. Both parties agree to keep all proprietary project materials strictly confidential.',
+            '3. Electronic signatures and transparent digital stamps affixed hereto carry full binding effect.'
+          ];
     clauses.forEach((c, idx) => ctx.fillText(c, left, y + 40 + idx * 36));
 
     y += 172;
@@ -357,9 +406,11 @@
     ctx.fillStyle = '#111827';
     ctx.font = '600 19px -apple-system, "Noto Sans TC", sans-serif';
     ctx.fillText(
-      isZh
-        ? '本人已詳閱並同意上述勞務報酬明細、扣繳規定及保密條款。（請於左側方框打勾 ✓）'
-        : 'I have read and agree to the compensation breakdown and confidentiality terms. (Check box ✓)',
+      pickLang(
+        'I have read and agree to the compensation breakdown and confidentiality terms. (Check box ✓)',
+        '本人已詳閱並同意上述勞務報酬明細、扣繳規定及保密條款。（請於左側方框打勾 ✓）',
+        '本人已详阅并同意上述劳务报酬明细、代扣规定及保密条款。（请于左侧方框打勾 ✓）'
+      ),
       left + 40,
       y - 2
     );
@@ -402,14 +453,14 @@
 
     ctx.fillStyle = '#111827';
     ctx.font = '700 19px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillText(isZh ? '甲方公司章（可測試透明紅章壓格線）' : 'Party A Company Seal (Grid Test)', left + 18, y + 30);
-    ctx.fillText(isZh ? '乙方親筆簽名' : 'Party B Signature', left + halfW + 18, y + 30);
+    ctx.fillText(pickLang('Party A Company Seal (Grid Test)', '甲方公司章（可測試透明紅章壓格線）', '甲方公司章（可测试透明红章压格线）'), left + 18, y + 30);
+    ctx.fillText(pickLang('Party B Signature', '乙方親筆簽名', '乙方亲笔签名'), left + halfW + 18, y + 30);
 
     ctx.fillStyle = '#CBD5E1';
     ctx.font = '600 18px -apple-system, "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(isZh ? '（公司印鑑蓋章處）' : '(Affix Transparent Company Seal)', left + halfW / 2, y + 166);
-    ctx.fillText(isZh ? '（乙方手寫簽名處）' : '(Affix Handwritten Signature)', left + halfW + halfW / 2, y + 166);
+    ctx.fillText(pickLang('(Affix Transparent Company Seal)', '（公司印鑑蓋章處）', '（公司印鉴盖章处）'), left + halfW / 2, y + 166);
+    ctx.fillText(pickLang('(Affix Handwritten Signature)', '（乙方手寫簽名處）', '（乙方手写签名处）'), left + halfW + halfW / 2, y + 166);
 
     const dateRowY = y + sigBoxH - 66;
     ctx.strokeStyle = '#D1D5DB';
@@ -421,14 +472,18 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#4B5563';
     ctx.font = '600 18px -apple-system, "Noto Sans TC", sans-serif';
-    ctx.fillText(isZh ? '簽署日期：' : 'Date Signed:', left + 18, dateRowY + 40);
-    ctx.fillText(isZh ? '簽署日期：' : 'Date Signed:', left + halfW + 18, dateRowY + 40);
+    ctx.fillText(pickLang('Date Signed:', '簽署日期：', '签署日期：'), left + 18, dateRowY + 40);
+    ctx.fillText(pickLang('Date Signed:', '簽署日期：', '签署日期：'), left + halfW + 18, dateRowY + 40);
 
     ctx.fillStyle = '#9CA3AF';
     ctx.font = '400 15px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(
-      isZh ? 'SignLocal 本機離線簽署範例文件・零雲端上傳・保障合約機密' : 'SignLocal Local-First Signing Demo · Zero Cloud Upload · Privacy Guaranteed',
+      pickLang(
+        'SignLocal Local-First Signing Demo · Zero Cloud Upload · Privacy Guaranteed',
+        'SignLocal 本機離線簽署範例文件・零雲端上傳・保障合約機密',
+        'SignLocal 本地离线签署示例文件・零云端上传・保障合同机密'
+      ),
       W / 2,
       H - 52
     );
@@ -507,9 +562,30 @@
         span.textContent = item.text;
         span.style.color = item.color;
         const pxW = (item.wPct / 100) * (shellRect.width || 760);
-        const charFactor = item.text.length <= 2 ? 0.85 : (1.55 / Math.max(item.text.length * 0.56, 1));
-        span.style.fontSize = Math.max(12, pxW * charFactor) + 'px';
+        const fontSize = item.text === '✓'
+          ? Math.max(12, pxW * 0.85)
+          : Math.max(10, pxW / (textWidthRatio(item.text) + 0.35));
+        span.style.fontSize = fontSize + 'px';
         el.appendChild(span);
+
+        if (item.text !== '✓') {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'item-handle-edit';
+          editBtn.textContent = '✎';
+          editBtn.setAttribute('aria-label', t('editTextAria'));
+          editBtn.addEventListener('pointerdown', e => e.stopPropagation());
+          editBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            openTextModal(item);
+          });
+          el.appendChild(editBtn);
+
+          el.addEventListener('dblclick', e => {
+            e.stopPropagation();
+            openTextModal(item);
+          });
+        }
       }
 
       const delBtn = document.createElement('button');
@@ -537,7 +613,7 @@
   }
 
   function startDrag(e, item, el) {
-    if (e.target.classList.contains('item-handle-del') || e.target.classList.contains('item-handle-resize')) return;
+    if (e.target.classList.contains('item-handle-del') || e.target.classList.contains('item-handle-edit') || e.target.classList.contains('item-handle-resize')) return;
     e.preventDefault();
     e.stopPropagation();
     selectItem(item.id);
@@ -591,8 +667,10 @@
       if (item.type === 'text') {
         const span = el.querySelector('.doc-item-text');
         const pxW = (item.wPct / 100) * rect.width;
-        const charFactor = item.text.length <= 2 ? 0.85 : (1.55 / Math.max(item.text.length * 0.56, 1));
-        if (span) span.style.fontSize = Math.max(12, pxW * charFactor) + 'px';
+        const fontSize = item.text === '✓'
+          ? Math.max(12, pxW * 0.85)
+          : Math.max(10, pxW / (textWidthRatio(item.text) + 0.35));
+        if (span) span.style.fontSize = fontSize + 'px';
       }
     }
 
@@ -614,6 +692,7 @@
   window.addEventListener('keydown', e => {
     if (!selectedItemId) return;
     if (document.querySelector('.modal-backdrop.open') || helpDialog.open) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       deleteItem(selectedItemId);
@@ -790,9 +869,9 @@
   sigCanvas.addEventListener('pointerup', stopSigDraw);
   sigCanvas.addEventListener('pointercancel', stopSigDraw);
 
-  document.querySelectorAll('.color-dot').forEach(dot => {
+  document.querySelectorAll('#sigModal .color-dot').forEach(dot => {
     dot.addEventListener('click', () => {
-      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      document.querySelectorAll('#sigModal .color-dot').forEach(d => d.classList.remove('active'));
       dot.classList.add('active');
       sigColor = dot.dataset.color;
     });
@@ -910,14 +989,94 @@
   const stampSrcCtx = stampSrcCanvas.getContext('2d', { willReadFrequently: true });
   const stampOutCanvas = document.getElementById('stampOutCanvas');
   const stampOutCtx = stampOutCanvas.getContext('2d');
+  const stampSrcFrame = document.getElementById('stampSrcFrame');
+  const cropBar = document.getElementById('cropBar');
+  const cropRectEl = document.getElementById('cropRect');
+  const resetCropBtn = document.getElementById('resetCropBtn');
   const thresholdSlider = document.getElementById('thresholdSlider');
   const puritySlider = document.getElementById('puritySlider');
   const thresholdVal = document.getElementById('thresholdVal');
   const purityVal = document.getElementById('purityVal');
   const stampOutFrame = document.getElementById('stampOutFrame');
 
+  const STAMP_PRESETS = {
+    daylight: { threshold: 58, purity: 72, contrast: 1.0, warmShift: 0 },
+    warm: { threshold: 46, purity: 86, contrast: 1.25, warmShift: 0.5 },
+    contrast: { threshold: 64, purity: 90, contrast: 1.38, warmShift: 0.15 }
+  };
+
   let stampMode = 'red';
   let stampVerifyGrid = false;
+  let activePreset = 'daylight';
+  let activeContrast = 1.0;
+  let activeWarmShift = 0;
+  const stampOrigCanvas = document.createElement('canvas');
+  stampOrigCanvas.width = 420;
+  stampOrigCanvas.height = 420;
+  const stampOrigCtx = stampOrigCanvas.getContext('2d', { willReadFrequently: true });
+  let stampViewRect = null; // null or { sx, sy, sw, sh } in stampOrigCanvas pixels
+  let stampDrawBounds = { dx: 0, dy: 0, dw: 420, dh: 420 };
+  let cropActive = false;
+  let cropSel = null; // normalized { x, y, w, h } within stampSrcCanvas
+
+  function updatePresetButtons() {
+    document.querySelectorAll('#stampPresetGroup .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === activePreset);
+    });
+  }
+
+  function applyStampPreset(name) {
+    const preset = STAMP_PRESETS[name];
+    if (!preset) return;
+    activePreset = name;
+    activeContrast = preset.contrast;
+    activeWarmShift = preset.warmShift;
+    thresholdSlider.value = String(preset.threshold);
+    puritySlider.value = String(preset.purity);
+    updatePresetButtons();
+    processStampExtraction();
+  }
+
+  function updateCropRectOverlay() {
+    if (!cropActive || !cropSel) {
+      cropRectEl.hidden = true;
+      return;
+    }
+    cropRectEl.hidden = false;
+    cropRectEl.style.left = (cropSel.x * 100) + '%';
+    cropRectEl.style.top = (cropSel.y * 100) + '%';
+    cropRectEl.style.width = (cropSel.w * 100) + '%';
+    cropRectEl.style.height = (cropSel.h * 100) + '%';
+  }
+
+  function setCropMode(enabled) {
+    cropActive = enabled;
+    cropBar.hidden = !enabled;
+    stampSrcFrame.classList.toggle('cropping', enabled);
+    if (enabled) {
+      cropSel = { x: 0.14, y: 0.14, w: 0.72, h: 0.72 };
+    } else {
+      cropSel = null;
+    }
+    updateCropRectOverlay();
+  }
+
+  function renderStampSourceView() {
+    const W = stampSrcCanvas.width;
+    const H = stampSrcCanvas.height;
+    const region = stampViewRect || { sx: 0, sy: 0, sw: stampOrigCanvas.width, sh: stampOrigCanvas.height };
+    const scale = Math.min(W / region.sw, H / region.sh);
+    const dw = region.sw * scale;
+    const dh = region.sh * scale;
+    const dx = (W - dw) / 2;
+    const dy = (H - dh) / 2;
+    stampDrawBounds = { dx, dy, dw, dh };
+    stampSrcCtx.fillStyle = '#FFFFFF';
+    stampSrcCtx.fillRect(0, 0, W, H);
+    stampSrcCtx.drawImage(stampOrigCanvas, region.sx, region.sy, region.sw, region.sh, dx, dy, dw, dh);
+    resetCropBtn.hidden = !stampViewRect;
+    processStampExtraction();
+  }
 
   function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
     let rot = (Math.PI / 2) * 3;
@@ -934,9 +1093,11 @@
   }
 
   function generateSampleStampPhoto() {
-    const W = stampSrcCanvas.width;
-    const H = stampSrcCanvas.height;
-    const ctx = stampSrcCtx;
+    const W = 420;
+    const H = 420;
+    stampOrigCanvas.width = W;
+    stampOrigCanvas.height = H;
+    const ctx = stampOrigCtx;
 
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
     bgGrad.addColorStop(0, '#E8E6E1');
@@ -1003,15 +1164,17 @@
       d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + grain));
     }
     ctx.putImageData(imgData, 0, 0);
-    processStampExtraction();
+    stampViewRect = null;
+    setCropMode(false);
+    renderStampSourceView();
   }
 
   function processStampExtraction() {
     const W = stampSrcCanvas.width;
     const H = stampSrcCanvas.height;
-    const srcImg = stampSrcCtx.getImageData(0, 0, W, H);
+    const inputImg = stampSrcCtx.getImageData(0, 0, W, H);
     const out = stampOutCtx.createImageData(W, H);
-    const s = srcImg.data;
+    const s = inputImg.data;
     const o = out.data;
 
     const threshPct = parseInt(thresholdSlider.value, 10);
@@ -1023,17 +1186,19 @@
 
     if (stampMode === 'red') {
       const minRedDiff = 10 + (threshPct / 100) * 65;
-      const feather = 26;
+      const feather = 26 / activeContrast;
+      const alphaExp = 0.72 / activeContrast;
       for (let i = 0; i < s.length; i += 4) {
         const r = s[i];
         const g = s[i + 1];
         const b = s[i + 2];
-        const redness = r - (g > b ? g : b);
+        const warmBias = (g > b ? (g - b) : 0) * activeWarmShift;
+        const redness = (r - (g > b ? g : b)) - warmBias;
         if (redness <= minRedDiff) {
           o[i + 3] = 0;
         } else {
           let alpha = Math.min(1, (redness - minRedDiff) / feather);
-          alpha = Math.pow(alpha, 0.72);
+          alpha = Math.pow(alpha, alphaExp);
           o[i] = Math.round(r * (1 - purity) + 216 * purity);
           o[i + 1] = Math.round(g * (1 - purity) + 26 * purity);
           o[i + 2] = Math.round(b * (1 - purity) + 28 * purity);
@@ -1042,18 +1207,20 @@
       }
     } else {
       const cutoffLum = 235 - (threshPct / 100) * 125;
-      const feather = 32;
+      const feather = 32 / activeContrast;
+      const alphaExp = 0.75 / activeContrast;
       for (let i = 0; i < s.length; i += 4) {
         const r = s[i];
         const g = s[i + 1];
         const b = s[i + 2];
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const warmLift = (r > b ? (r - b) : 0) * activeWarmShift * 0.25;
+        const lum = Math.min(255, 0.299 * r + 0.587 * g + 0.114 * b + warmLift);
         if (lum >= cutoffLum) {
           o[i + 3] = 0;
         } else {
           let alpha = Math.min(1, (cutoffLum - lum) / feather);
-          alpha = Math.pow(alpha, 0.75);
-          const factor = 1 - purity * 0.35;
+          alpha = Math.pow(alpha, alphaExp);
+          const factor = Math.max(0.45, 1 - purity * 0.35 - (activeContrast - 1) * 0.25);
           o[i] = Math.round(r * factor);
           o[i + 1] = Math.round(g * factor);
           o[i + 2] = Math.round(b * factor);
@@ -1064,8 +1231,20 @@
     stampOutCtx.putImageData(out, 0, 0);
   }
 
-  thresholdSlider.addEventListener('input', processStampExtraction);
-  puritySlider.addEventListener('input', processStampExtraction);
+  thresholdSlider.addEventListener('input', () => {
+    activePreset = 'custom';
+    updatePresetButtons();
+    processStampExtraction();
+  });
+  puritySlider.addEventListener('input', () => {
+    activePreset = 'custom';
+    updatePresetButtons();
+    processStampExtraction();
+  });
+
+  document.querySelectorAll('#stampPresetGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyStampPreset(btn.dataset.preset));
+  });
 
   document.querySelectorAll('#stampModeGroup .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1082,29 +1261,105 @@
     stampOutFrame.classList.toggle('grid-verify', stampVerifyGrid);
   });
 
-  document.getElementById('rotateStampBtn').addEventListener('click', () => {
+  // Crop interactions on original stamp photo frame
+  let cropDragStart = null;
+  stampSrcFrame.addEventListener('pointerdown', e => {
+    if (!cropActive) return;
+    e.preventDefault();
+    const rect = stampSrcFrame.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    cropDragStart = { x: nx, y: ny };
+    cropSel = { x: nx, y: ny, w: 0, h: 0 };
+    updateCropRectOverlay();
+    try { stampSrcFrame.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  });
+  stampSrcFrame.addEventListener('pointermove', e => {
+    if (!cropActive || !cropDragStart) return;
+    const rect = stampSrcFrame.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    cropSel = {
+      x: Math.min(cropDragStart.x, nx),
+      y: Math.min(cropDragStart.y, ny),
+      w: Math.abs(nx - cropDragStart.x),
+      h: Math.abs(ny - cropDragStart.y)
+    };
+    updateCropRectOverlay();
+  });
+  const endCropDrag = () => { cropDragStart = null; };
+  stampSrcFrame.addEventListener('pointerup', endCropDrag);
+  stampSrcFrame.addEventListener('pointercancel', endCropDrag);
+
+  document.getElementById('cropStampBtn').addEventListener('click', () => {
+    setCropMode(!cropActive);
+  });
+  document.getElementById('cancelCropBtn').addEventListener('click', () => {
+    setCropMode(false);
+  });
+  document.getElementById('applyCropBtn').addEventListener('click', () => {
+    if (!cropSel || cropSel.w < 0.06 || cropSel.h < 0.06) {
+      showToast(t('toastCropTooSmall'));
+      return;
+    }
     const W = stampSrcCanvas.width;
     const H = stampSrcCanvas.height;
+    const region = stampViewRect || { sx: 0, sy: 0, sw: stampOrigCanvas.width, sh: stampOrigCanvas.height };
+    const { dx, dy, dw, dh } = stampDrawBounds;
+    const selL = Math.max(dx, cropSel.x * W);
+    const selT = Math.max(dy, cropSel.y * H);
+    const selR = Math.min(dx + dw, (cropSel.x + cropSel.w) * W);
+    const selB = Math.min(dy + dh, (cropSel.y + cropSel.h) * H);
+    if (selR - selL < 20 || selB - selT < 20) {
+      showToast(t('toastCropTooSmall'));
+      return;
+    }
+    const sx = region.sx + ((selL - dx) / dw) * region.sw;
+    const sy = region.sy + ((selT - dy) / dh) * region.sh;
+    const sw = ((selR - selL) / dw) * region.sw;
+    const sh = ((selB - selT) / dh) * region.sh;
+    stampViewRect = {
+      sx: Math.max(0, Math.round(sx)),
+      sy: Math.max(0, Math.round(sy)),
+      sw: Math.max(24, Math.min(stampOrigCanvas.width, Math.round(sw))),
+      sh: Math.max(24, Math.min(stampOrigCanvas.height, Math.round(sh)))
+    };
+    setCropMode(false);
+    renderStampSourceView();
+    showToast(t('toastCropped'));
+  });
+  resetCropBtn.addEventListener('click', () => {
+    stampViewRect = null;
+    setCropMode(false);
+    renderStampSourceView();
+  });
+
+  document.getElementById('rotateStampBtn').addEventListener('click', () => {
+    const W = stampOrigCanvas.width;
+    const H = stampOrigCanvas.height;
     const copy = document.createElement('canvas');
     copy.width = W;
     copy.height = H;
-    copy.getContext('2d').drawImage(stampSrcCanvas, 0, 0);
-    stampSrcCtx.save();
-    stampSrcCtx.fillStyle = '#FFFFFF';
-    stampSrcCtx.fillRect(0, 0, W, H);
-    stampSrcCtx.translate(W / 2, H / 2);
-    stampSrcCtx.rotate(Math.PI / 2);
-    stampSrcCtx.drawImage(copy, -W / 2, -H / 2);
-    stampSrcCtx.restore();
-    processStampExtraction();
+    copy.getContext('2d').drawImage(stampOrigCanvas, 0, 0);
+    stampOrigCanvas.width = H;
+    stampOrigCanvas.height = W;
+    stampOrigCtx.save();
+    stampOrigCtx.fillStyle = '#FFFFFF';
+    stampOrigCtx.fillRect(0, 0, H, W);
+    stampOrigCtx.translate(H / 2, W / 2);
+    stampOrigCtx.rotate(Math.PI / 2);
+    stampOrigCtx.drawImage(copy, -W / 2, -H / 2);
+    stampOrigCtx.restore();
+    stampViewRect = null;
+    setCropMode(false);
+    renderStampSourceView();
     showToast(t('toastRotated'));
   });
 
   document.getElementById('resetSampleStampBtn').addEventListener('click', () => {
     stampMode = 'red';
     document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'red'));
-    thresholdSlider.value = 58;
-    puritySlider.value = 72;
+    applyStampPreset('daylight');
     generateSampleStampPhoto();
   });
 
@@ -1115,15 +1370,16 @@
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        const W = stampSrcCanvas.width;
-        const H = stampSrcCanvas.height;
-        stampSrcCtx.fillStyle = '#FFFFFF';
-        stampSrcCtx.fillRect(0, 0, W, H);
-        const scale = Math.min(W / img.width, H / img.height);
-        const dw = img.width * scale;
-        const dh = img.height * scale;
-        stampSrcCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-        processStampExtraction();
+        const maxSide = 1024;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        stampOrigCanvas.width = Math.max(1, Math.round(img.width * scale));
+        stampOrigCanvas.height = Math.max(1, Math.round(img.height * scale));
+        stampOrigCtx.fillStyle = '#FFFFFF';
+        stampOrigCtx.fillRect(0, 0, stampOrigCanvas.width, stampOrigCanvas.height);
+        stampOrigCtx.drawImage(img, 0, 0, stampOrigCanvas.width, stampOrigCanvas.height);
+        stampViewRect = null;
+        setCropMode(false);
+        renderStampSourceView();
         showToast(t('toastCustomStamp'));
       };
       img.setAttribute('src', ev.target.result);
@@ -1151,11 +1407,11 @@
     showToast(t('toastStampInserted'));
   });
 
-  // ==================== Quick Date & Checkmark ====================
+  // ==================== Quick Date, Checkmark & Free Text Note ====================
   function insertTodayDate() {
     const now = new Date();
     const dateStr = `${now.getFullYear()} / ${String(now.getMonth() + 1).padStart(2, '0')} / ${String(now.getDate()).padStart(2, '0')}`;
-    createItem({ type: 'text', text: dateStr, color: '#111827', xPct: 61, yPct: 74.9, wPct: 18, aspect: 4.8 });
+    createItem({ type: 'text', text: dateStr, color: '#111827', xPct: 61, yPct: 74.9, wPct: 18, aspect: computeTextAspect(dateStr) });
     showToast(t('toastDateAdded'));
   }
 
@@ -1163,6 +1419,76 @@
     createItem({ type: 'text', text: '✓', color: '#DC2626', xPct: 6.65, yPct: 53.8, wPct: 3.0, aspect: 1 });
     showToast(t('toastCheckAdded'));
   }
+
+  const textNoteInput = document.getElementById('textNoteInput');
+  const textModalHeading = document.getElementById('textModalHeading');
+  const textInsertBtn = document.getElementById('textInsertBtn');
+
+  function syncTextColorDots() {
+    document.querySelectorAll('#textColorDots .color-dot').forEach(dot => {
+      dot.classList.toggle('active', dot.dataset.tcolor === textNoteColor);
+    });
+  }
+
+  function openTextModal(existingItem) {
+    editingTextItemId = existingItem ? existingItem.id : null;
+    textNoteInput.value = existingItem ? existingItem.text : '';
+    textNoteColor = existingItem ? existingItem.color : '#111827';
+    syncTextColorDots();
+    textModalHeading.textContent = t(editingTextItemId ? 'textEditModalTitle' : 'textModalTitle');
+    textInsertBtn.textContent = t(editingTextItemId ? 'textUpdateBtn' : 'textInsertBtn');
+    openModal('textModal');
+    requestAnimationFrame(() => textNoteInput.focus());
+  }
+
+  function commitTextNote() {
+    const text = textNoteInput.value.trim();
+    if (!text) {
+      showToast(t('textNoteEmpty'));
+      textNoteInput.focus();
+      return;
+    }
+    const aspect = computeTextAspect(text);
+    if (editingTextItemId) {
+      const target = currentItems().find(it => it.id === editingTextItemId);
+      if (target) {
+        target.text = text;
+        target.color = textNoteColor;
+        target.aspect = aspect;
+        renderOverlayItems();
+        selectItem(target.id);
+        showToast(t('toastTextUpdated'));
+      }
+    } else {
+      const initialW = Math.min(44, Math.max(12, textWidthRatio(text) * 2.6 + 2));
+      createItem({
+        type: 'text',
+        text,
+        color: textNoteColor,
+        xPct: 56,
+        yPct: 56,
+        wPct: initialW,
+        aspect
+      });
+      showToast(t('toastTextAdded'));
+    }
+    editingTextItemId = null;
+    closeModal('textModal');
+  }
+
+  document.querySelectorAll('#textColorDots .color-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      textNoteColor = dot.dataset.tcolor;
+      syncTextColorDots();
+    });
+  });
+  textInsertBtn.addEventListener('click', commitTextNote);
+  textNoteInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitTextNote();
+    }
+  });
 
   // ==================== Document Loader (PDF Multi-page & Images) ====================
   function updatePageNav() {
@@ -1395,8 +1721,10 @@
       } else {
         ctx.save();
         ctx.fillStyle = item.color;
-        const charFactor = item.text.length <= 2 ? 0.85 : (1.55 / Math.max(item.text.length * 0.56, 1));
-        ctx.font = `700 ${Math.max(20, w * charFactor)}px "Noto Serif TC", Georgia, serif`;
+        const fontSize = item.text === '✓'
+          ? Math.max(20, w * 0.85)
+          : Math.max(14, w / (textWidthRatio(item.text) + 0.35));
+        ctx.font = `700 ${fontSize}px ${TEXT_FONT_FAMILY}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(item.text, x + w / 2, y + h / 2);
@@ -1504,6 +1832,8 @@
   document.getElementById('mOpenSigBtn').addEventListener('click', openSigStudio);
   document.getElementById('openStampBtn').addEventListener('click', () => openModal('stampModal'));
   document.getElementById('mOpenStampBtn').addEventListener('click', () => openModal('stampModal'));
+  document.getElementById('addTextBtn').addEventListener('click', () => openTextModal(null));
+  document.getElementById('mAddTextBtn').addEventListener('click', () => openTextModal(null));
   document.getElementById('addDateBtn').addEventListener('click', insertTodayDate);
   document.getElementById('mAddDateBtn').addEventListener('click', insertTodayDate);
   document.getElementById('addCheckBtn').addEventListener('click', insertCheckmark);

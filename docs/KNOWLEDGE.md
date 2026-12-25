@@ -18,6 +18,9 @@
 - `2026-12-25`｜透明紅章演算法｜採紅色主導度 `redness = R - max(G, B)` 取代單純亮度閾值，徹底免疫手機拍照的白紙灰影與暗角；另提供藍/黑章亮度模式與 90° 旋轉。
 - `2026-12-25`｜PDF 讀寫雙軌｜匯入採本機託管 `pdfjs-dist@3.11.174`（`pdf-loader.js` 按需載入並由 `sw.js` 離線快取，排除於 `offline.html` 以維持輕量與 CSP 相容）；匯出採內建純 JS PDF 1.4 產生器，單／多頁皆可零依賴直接下載 `.pdf`。
 - `2026-12-25`｜R053 分享配置｜主頁維持低心智負擔極簡配置，分享鈕置於「？」頂端與匯出完成高動機彈窗內。
+- `2026-12-25`｜v002 印章光線預設與非破壞裁切｜`stampOrigCanvas` 保留旋轉後原圖（最高 1024px），裁切只存 `stampViewRect` 以支援反覆裁切與一鍵還原；光線預設採「日光 / 室內黃光 / 高對比」，其中室內黃光以 `warmBias = max(0, g - b) * warmShift` 抑制偏黃燈光紙底而不傷紅印。
+- `2026-12-25`｜v002 自由文字註解｜以離線 `measureText` 計算真實寬高比 `textWidthRatio`，確保 DOM 預覽與 Canvas PNG/PDF 匯出等比一致；支援雙擊或 `✎` 鈕重新編輯，`keydown` 刪除保護排除 `INPUT`/`TEXTAREA`/`SELECT`。
+- `2026-12-25`｜v002 保留 Beta 標記｜雖已補齊 18 語系完整 UI 翻譯與功能微調，但尚待實體手機（iOS Safari / Android Chrome）實測印章拍照與動態島安全區留白，依 `publishing.md` 維持 `v002 · Beta` 至實機簽核後再升版轉正。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-25`｜`offline.html` 靜態正規限制｜`verify.mjs` 與 `history.mjs` 會擋下 `/(?:href|src)\s*=/i` 與裸 `localStorage` 識別字；解法是變數避開命名 `src`、動態屬性一律用 `setAttribute`、註解避免字面 `href=`/`src=`，儲存僅呼叫 `localStorage.getItem/setItem/removeItem`。
