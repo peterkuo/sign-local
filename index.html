@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#F3F4F6">
   <meta name="description" content="SignLocal — 100% local offline PDF signing and photo-to-transparent stamp maker. Zero uploads, zero ads, instant PNG & PDF export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SignLocal — Local PDF Sign &amp; Transparent Stamp">
+  <meta property="og:description" content="100% local offline PDF signing and photo-to-transparent stamp maker. Zero uploads, zero ads, instant PNG &amp; PDF export.">
+  <meta property="og:url" content="https://peterkuo.github.io/sign-local/">
+  <meta property="og:image" content="https://peterkuo.github.io/sign-local/icons/app-512.png">
   <meta name="apple-mobile-web-app-title" content="SignLocal">
   <meta name="application-name" content="SignLocal">
   <title>SignLocal — Local PDF Sign &amp; Transparent Stamp</title>
@@ -211,14 +216,14 @@
       <div class="modal-body">
         <div class="sig-controls">
           <div class="color-dots">
-            <button type="button" class="color-dot active" data-color="#111827" style="background:#111827;" aria-label="Black ink"></button>
-            <button type="button" class="color-dot" data-color="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink"></button>
-            <button type="button" class="color-dot" data-color="#DC2626" style="background:#DC2626;" aria-label="Stamp red"></button>
+            <button type="button" class="color-dot active" data-color="#111827" style="background:#111827;" aria-label="Black ink" aria-pressed="true"></button>
+            <button type="button" class="color-dot" data-color="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink" aria-pressed="false"></button>
+            <button type="button" class="color-dot" data-color="#DC2626" style="background:#DC2626;" aria-label="Stamp red" aria-pressed="false"></button>
           </div>
           <div class="seg-group" id="sigWidthGroup">
-            <button type="button" class="seg-btn" data-width="2.2" data-text="thin">Thin</button>
-            <button type="button" class="seg-btn active" data-width="3.6" data-text="medium">Medium</button>
-            <button type="button" class="seg-btn" data-width="5.5" data-text="thick">Bold</button>
+            <button type="button" class="seg-btn" data-width="2.2" data-text="thin" aria-pressed="false">Thin</button>
+            <button type="button" class="seg-btn active" data-width="3.6" data-text="medium" aria-pressed="true">Medium</button>
+            <button type="button" class="seg-btn" data-width="5.5" data-text="thick" aria-pressed="false">Bold</button>
           </div>
           <button type="button" class="btn btn-ghost btn-sm" id="sigDemoBtn" data-text="sigSample">Load Sample</button>
         </div>
@@ -249,8 +254,8 @@
       <div class="modal-body">
         <div class="stamp-toolbar">
           <div class="seg-group" id="stampModeGroup">
-            <button type="button" class="seg-btn active" data-mode="red" data-text="modeRed">Red Seal (Best)</button>
-            <button type="button" class="seg-btn" data-mode="dark" data-text="modeDark">Blue / Dark Ink</button>
+            <button type="button" class="seg-btn active" data-mode="red" data-text="modeRed" aria-pressed="true">Red Seal (Best)</button>
+            <button type="button" class="seg-btn" data-mode="dark" data-text="modeDark" aria-pressed="false">Blue / Dark Ink</button>
           </div>
           <div class="stamp-actions">
             <label class="btn btn-ghost btn-sm file-trigger">
@@ -298,9 +303,9 @@
           <div class="preset-row">
             <span class="preset-label" data-text="presetLabel">Lighting Preset</span>
             <div class="seg-group" id="stampPresetGroup">
-              <button type="button" class="seg-btn active" data-preset="daylight" data-text="presetDaylight">Daylight</button>
-              <button type="button" class="seg-btn" data-preset="warm" data-text="presetWarm">Warm Light</button>
-              <button type="button" class="seg-btn" data-preset="contrast" data-text="presetContrast">High Contrast</button>
+              <button type="button" class="seg-btn active" data-preset="daylight" data-text="presetDaylight" aria-pressed="true">Daylight</button>
+              <button type="button" class="seg-btn" data-preset="warm" data-text="presetWarm" aria-pressed="false">Warm Light</button>
+              <button type="button" class="seg-btn" data-preset="contrast" data-text="presetContrast" aria-pressed="false">High Contrast</button>
             </div>
           </div>
           <div class="slider-row">
@@ -348,7 +353,12 @@
       <div class="modal-footer">
         <div class="footer-group">
           <button type="button" class="btn btn-ghost btn-sm" id="printPdfBtn" data-text="printPdf">Print / Save PDF</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="exportShareBtn" data-text="shareShort">Share</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="exportShareBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span data-text="shareShort">Share</span>
+          </button>
         </div>
         <div class="footer-group">
           <button type="button" class="btn btn-red" id="downloadPdfBtn" data-text="downloadPdf">Download PDF</button>
@@ -386,9 +396,9 @@
         <input type="text" id="textNoteInput" class="text-input" maxlength="80" autocomplete="off" data-placeholder="textNotePlaceholder" placeholder="e.g. Yu-Chen Lin · Tax ID 90482715">
         <div class="sig-controls">
           <div class="color-dots" id="textColorDots">
-            <button type="button" class="color-dot active" data-tcolor="#111827" style="background:#111827;" aria-label="Black ink"></button>
-            <button type="button" class="color-dot" data-tcolor="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink"></button>
-            <button type="button" class="color-dot" data-tcolor="#DC2626" style="background:#DC2626;" aria-label="Stamp red"></button>
+            <button type="button" class="color-dot active" data-tcolor="#111827" style="background:#111827;" aria-label="Black ink" aria-pressed="true"></button>
+            <button type="button" class="color-dot" data-tcolor="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink" aria-pressed="false"></button>
+            <button type="button" class="color-dot" data-tcolor="#DC2626" style="background:#DC2626;" aria-label="Stamp red" aria-pressed="false"></button>
           </div>
         </div>
       </div>
@@ -406,7 +416,12 @@
       <button id="close" class="modal-close" aria-label="Close">&times;</button>
     </form>
     <div class="share-box">
-      <button id="shareBtn" type="button" class="btn btn-red-soft" data-text="shareApp">Share SignLocal</button>
+      <button id="shareBtn" type="button" class="btn btn-red-soft">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span data-text="shareApp">Share SignLocal</span>
+      </button>
       <span id="shareStatus" role="status" aria-live="polite"></span>
     </div>
     <div class="help-section">

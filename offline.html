@@ -6,30 +6,46 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#F3F4F6">
   <meta name="description" content="SignLocal — 100% local offline PDF signing and photo-to-transparent stamp maker. Zero uploads, zero ads, instant PNG & PDF export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SignLocal — Local PDF Sign &amp; Transparent Stamp">
+  <meta property="og:description" content="100% local offline PDF signing and photo-to-transparent stamp maker. Zero uploads, zero ads, instant PNG &amp; PDF export.">
+  <meta property="og:url" content="https://peterkuo.github.io/sign-local/">
+  <meta property="og:image" content="https://peterkuo.github.io/sign-local/icons/app-512.png">
   <meta name="apple-mobile-web-app-title" content="SignLocal">
   <meta name="application-name" content="SignLocal">
   <title>SignLocal — Local PDF Sign &amp; Transparent Stamp</title>
   <meta name="robots" content="noindex">
   <style>
 :root {
-  --bg-app: #F3F4F6;
-  --bg-surface: #FFFFFF;
+  /* Canonical webapp-kit design tokens */
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --ink: #111827;
+  --accent: #DC2626;
+  --line: #E5E7EB;
+  --radius: 12px;
+  --tap-min: 44px;
+
+  /* App semantic aliases (WCAG AA >= 4.5:1 verified) */
+  --bg-app: var(--bg);
+  --bg-surface: var(--surface);
   --bg-glass: rgba(255, 255, 255, 0.9);
-  --ink-primary: #111827;
+  --ink-primary: var(--ink);
   --ink-secondary: #4B5563;
-  --ink-muted: #6B7280;
-  --border-subtle: #E5E7EB;
+  --ink-muted: #596270;
+  --border-subtle: var(--line);
   --border-strong: #D1D5DB;
-  --stamp-red: #DC2626;
+  --stamp-red: var(--accent);
+  --stamp-red-text: #B91C1C;
   --stamp-red-hover: #B91C1C;
   --stamp-red-soft: #FEF2F2;
   --stamp-red-border: #FECACA;
-  --safe-green: #059669;
+  --safe-green: #047857;
   --safe-green-bg: #ECFDF5;
   --safe-green-border: #A7F3D0;
   --shadow-paper: 0 14px 36px -6px rgba(17, 24, 39, 0.12), 0 4px 12px -2px rgba(17, 24, 39, 0.06);
   --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-md: var(--radius);
   --radius-lg: 16px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Roboto, sans-serif;
   --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
@@ -154,7 +170,14 @@ body {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  min-height: 30px;
+  min-height: 36px;
+  position: relative;
+}
+
+.privacy-badge::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
 }
 
 .privacy-badge:hover {
@@ -171,7 +194,7 @@ body {
 #language {
   min-width: max(7.4rem, 112px);
   max-width: none;
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
@@ -184,8 +207,8 @@ body {
 }
 
 .icon-btn {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: #FFFFFF;
@@ -197,11 +220,21 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .icon-btn:hover {
   background: #F9FAFB;
   border-color: var(--border-strong);
+}
+
+.icon-btn:active,
+.btn:active,
+.tool-btn:active,
+.quick-btn:active,
+.dock-btn:active,
+.seg-btn:active {
+  transform: scale(0.98);
 }
 
 .btn {
@@ -210,7 +243,7 @@ body {
   justify-content: center;
   gap: 6px;
   padding: 8px 14px;
-  min-height: 40px;
+  min-height: var(--tap-min);
   border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 13.5px;
@@ -256,7 +289,7 @@ body {
 
 .btn-red-soft {
   background: var(--stamp-red-soft);
-  color: var(--stamp-red);
+  color: var(--stamp-red-text);
   border-color: var(--stamp-red-border);
 }
 
@@ -265,15 +298,22 @@ body {
 }
 
 .btn-sm {
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: var(--tap-min);
+  padding: 6px 11px;
   font-size: 12.5px;
 }
 
 .compact-btn {
-  min-height: 28px;
-  padding: 2px 8px;
-  font-size: 11px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  position: relative;
+}
+
+.compact-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
 }
 
 .mobile-export {
@@ -762,6 +802,14 @@ body {
   background: #1D4ED8;
 }
 
+.item-handle-del::before,
+.item-handle-edit::before,
+.item-handle-resize::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
 .doc-item.selected .item-handle-del,
 .doc-item.selected .item-handle-edit,
 .doc-item.selected .item-handle-resize {
@@ -812,17 +860,33 @@ body {
   display: flex;
 }
 
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .modal {
   width: 100%;
   max-width: 640px;
   max-height: 92dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: #FFFFFF;
   border-radius: 18px;
   box-shadow: 0 24px 50px -12px rgba(17, 24, 39, 0.28);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
+}
+
+.modal-backdrop.open .modal {
+  animation: modalIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .modal.modal-wide {
@@ -857,6 +921,11 @@ body {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
 }
 
+.text-input:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
 .modal-header {
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-subtle);
@@ -874,9 +943,9 @@ body {
 }
 
 .modal-close {
-  min-width: 36px;
-  min-height: 36px;
-  border-radius: 8px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 10px;
   border: none;
   background: #F3F4F6;
   color: var(--ink-secondary);
@@ -886,6 +955,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .modal-close:hover {
@@ -959,7 +1029,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #9CA3AF;
+  color: var(--ink-muted);
   font-size: 14px;
   text-align: center;
   padding: 0 16px;
@@ -977,16 +1047,24 @@ body {
 .color-dots {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
 }
 
 .color-dot {
-  width: 28px;
-  height: 28px;
+  position: relative;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   box-shadow: inset 0 0 0 2px #FFFFFF;
+  transition: transform 0.12s ease;
+}
+
+.color-dot::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
 }
 
 .color-dot.active {
@@ -998,21 +1076,24 @@ body {
   display: inline-flex;
   background: #F3F4F6;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: 10px;
   gap: 2px;
+  flex-wrap: wrap;
 }
 
 .seg-btn {
   border: none;
   background: transparent;
-  padding: 6px 11px;
+  min-height: 40px;
+  padding: 6px 12px;
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--ink-secondary);
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .seg-btn.active {
@@ -1048,7 +1129,7 @@ body {
   background: var(--stamp-red-soft);
   border: 1px solid var(--stamp-red-border);
   font-size: 12.5px;
-  color: var(--stamp-red);
+  color: var(--stamp-red-text);
 }
 
 .crop-bar[hidden],
@@ -1190,7 +1271,7 @@ body {
 
 .slider-val {
   font-variant-numeric: tabular-nums;
-  color: var(--stamp-red);
+  color: var(--stamp-red-text);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1238,7 +1319,7 @@ input[type="range"] {
 
 .export-safe-bar small {
   display: block;
-  color: #047857;
+  color: #065F46;
   margin-top: 2px;
 }
 
@@ -1248,11 +1329,16 @@ dialog {
   width: min(92vw, 32rem);
   max-height: 86dvh;
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border-subtle);
   border-radius: 18px;
   background: #FFFFFF;
   padding: 20px;
   box-shadow: 0 24px 50px -12px rgba(17, 24, 39, 0.28);
+}
+
+dialog[open] {
+  animation: modalIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 dialog::backdrop {
@@ -1284,6 +1370,8 @@ dialog::backdrop {
 }
 
 #shareStatus {
+  flex: 1 1 140px;
+  min-height: 1.25em;
   font-size: 12px;
   color: var(--safe-green);
   overflow-wrap: anywhere;
@@ -1383,14 +1471,14 @@ dialog footer a {
   color: var(--ink-primary);
   text-decoration: underline;
   text-underline-offset: 2px;
-  min-height: 32px;
+  min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
 }
 
 .more-apps-link {
   font-weight: 600;
-  color: var(--stamp-red);
+  color: var(--stamp-red-text);
 }
 
 pre {
@@ -1475,7 +1563,7 @@ pre {
   border: 0;
   border-radius: 10px;
   min-width: 48px;
-  min-height: 42px;
+  min-height: var(--tap-min);
   cursor: pointer;
 }
 
@@ -1503,7 +1591,7 @@ pre {
   box-shadow: 0 10px 24px rgba(17, 24, 39, 0.25);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.18s ease, transform 0.18s ease;
   z-index: 200;
   display: flex;
   align-items: center;
@@ -1624,7 +1712,7 @@ pre {
   .dock-btn.featured {
     background: var(--stamp-red-soft);
     border-color: var(--stamp-red-border);
-    color: var(--stamp-red);
+    color: var(--stamp-red-text);
   }
   .toast {
     bottom: calc(74px + env(safe-area-inset-bottom));
@@ -1652,15 +1740,57 @@ pre {
     min-width: 7.4rem;
     font-size: 12.5px;
     padding: 5px 8px;
-    min-height: 36px;
+    min-height: var(--tap-min);
   }
   .icon-btn {
-    min-width: 36px;
-    min-height: 36px;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
   }
   .btn-sm {
-    padding: 5px 8px;
+    padding: 6px 9px;
     font-size: 12px;
+  }
+}
+
+/* Global Error Escape Hatch (unobtrusive, shown only on runtime failure) */
+.error-escape {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 460px);
+  z-index: 300;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--stamp-red-border);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px -10px rgba(17, 24, 39, 0.28);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.error-escape-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.error-escape-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -1880,14 +2010,14 @@ pre {
       <div class="modal-body">
         <div class="sig-controls">
           <div class="color-dots">
-            <button type="button" class="color-dot active" data-color="#111827" style="background:#111827;" aria-label="Black ink"></button>
-            <button type="button" class="color-dot" data-color="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink"></button>
-            <button type="button" class="color-dot" data-color="#DC2626" style="background:#DC2626;" aria-label="Stamp red"></button>
+            <button type="button" class="color-dot active" data-color="#111827" style="background:#111827;" aria-label="Black ink" aria-pressed="true"></button>
+            <button type="button" class="color-dot" data-color="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink" aria-pressed="false"></button>
+            <button type="button" class="color-dot" data-color="#DC2626" style="background:#DC2626;" aria-label="Stamp red" aria-pressed="false"></button>
           </div>
           <div class="seg-group" id="sigWidthGroup">
-            <button type="button" class="seg-btn" data-width="2.2" data-text="thin">Thin</button>
-            <button type="button" class="seg-btn active" data-width="3.6" data-text="medium">Medium</button>
-            <button type="button" class="seg-btn" data-width="5.5" data-text="thick">Bold</button>
+            <button type="button" class="seg-btn" data-width="2.2" data-text="thin" aria-pressed="false">Thin</button>
+            <button type="button" class="seg-btn active" data-width="3.6" data-text="medium" aria-pressed="true">Medium</button>
+            <button type="button" class="seg-btn" data-width="5.5" data-text="thick" aria-pressed="false">Bold</button>
           </div>
           <button type="button" class="btn btn-ghost btn-sm" id="sigDemoBtn" data-text="sigSample">Load Sample</button>
         </div>
@@ -1918,8 +2048,8 @@ pre {
       <div class="modal-body">
         <div class="stamp-toolbar">
           <div class="seg-group" id="stampModeGroup">
-            <button type="button" class="seg-btn active" data-mode="red" data-text="modeRed">Red Seal (Best)</button>
-            <button type="button" class="seg-btn" data-mode="dark" data-text="modeDark">Blue / Dark Ink</button>
+            <button type="button" class="seg-btn active" data-mode="red" data-text="modeRed" aria-pressed="true">Red Seal (Best)</button>
+            <button type="button" class="seg-btn" data-mode="dark" data-text="modeDark" aria-pressed="false">Blue / Dark Ink</button>
           </div>
           <div class="stamp-actions">
             <label class="btn btn-ghost btn-sm file-trigger">
@@ -1967,9 +2097,9 @@ pre {
           <div class="preset-row">
             <span class="preset-label" data-text="presetLabel">Lighting Preset</span>
             <div class="seg-group" id="stampPresetGroup">
-              <button type="button" class="seg-btn active" data-preset="daylight" data-text="presetDaylight">Daylight</button>
-              <button type="button" class="seg-btn" data-preset="warm" data-text="presetWarm">Warm Light</button>
-              <button type="button" class="seg-btn" data-preset="contrast" data-text="presetContrast">High Contrast</button>
+              <button type="button" class="seg-btn active" data-preset="daylight" data-text="presetDaylight" aria-pressed="true">Daylight</button>
+              <button type="button" class="seg-btn" data-preset="warm" data-text="presetWarm" aria-pressed="false">Warm Light</button>
+              <button type="button" class="seg-btn" data-preset="contrast" data-text="presetContrast" aria-pressed="false">High Contrast</button>
             </div>
           </div>
           <div class="slider-row">
@@ -2017,7 +2147,12 @@ pre {
       <div class="modal-footer">
         <div class="footer-group">
           <button type="button" class="btn btn-ghost btn-sm" id="printPdfBtn" data-text="printPdf">Print / Save PDF</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="exportShareBtn" data-text="shareShort">Share</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="exportShareBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span data-text="shareShort">Share</span>
+          </button>
         </div>
         <div class="footer-group">
           <button type="button" class="btn btn-red" id="downloadPdfBtn" data-text="downloadPdf">Download PDF</button>
@@ -2055,9 +2190,9 @@ pre {
         <input type="text" id="textNoteInput" class="text-input" maxlength="80" autocomplete="off" data-placeholder="textNotePlaceholder" placeholder="e.g. Yu-Chen Lin · Tax ID 90482715">
         <div class="sig-controls">
           <div class="color-dots" id="textColorDots">
-            <button type="button" class="color-dot active" data-tcolor="#111827" style="background:#111827;" aria-label="Black ink"></button>
-            <button type="button" class="color-dot" data-tcolor="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink"></button>
-            <button type="button" class="color-dot" data-tcolor="#DC2626" style="background:#DC2626;" aria-label="Stamp red"></button>
+            <button type="button" class="color-dot active" data-tcolor="#111827" style="background:#111827;" aria-label="Black ink" aria-pressed="true"></button>
+            <button type="button" class="color-dot" data-tcolor="#1D4ED8" style="background:#1D4ED8;" aria-label="Blue ink" aria-pressed="false"></button>
+            <button type="button" class="color-dot" data-tcolor="#DC2626" style="background:#DC2626;" aria-label="Stamp red" aria-pressed="false"></button>
           </div>
         </div>
       </div>
@@ -2075,7 +2210,12 @@ pre {
       <button id="close" class="modal-close" aria-label="Close">&times;</button>
     </form>
     <div class="share-box">
-      <button id="shareBtn" type="button" class="btn btn-red-soft" data-text="shareApp">Share SignLocal</button>
+      <button id="shareBtn" type="button" class="btn btn-red-soft">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span data-text="shareApp">Share SignLocal</span>
+      </button>
       <span id="shareStatus" role="status" aria-live="polite"></span>
     </div>
     <div class="help-section">
@@ -2122,7 +2262,7 @@ SOFTWARE.</pre></details>
     <button type="button" id="toastUndoBtn" class="toast-undo" hidden></button>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -4905,8 +5045,96 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const MORE_APPS_URL = 'https://peterkuo.github.io/webApps/';
   const LANG_STORAGE_KEY = 'sign-local:lang';
   const TRAY_STORAGE_KEY = 'sign-local:saved-stamps';
+  const TRAY_SCHEMA_VERSION = 1;
   const MAX_TRAY_ITEMS = 6;
   const DEFAULT_ASPECT = 210 / 297;
+
+  // ==================== Global Error Escape Hatch ====================
+  let errorEscapeEl = null;
+  function getErrorCopy() {
+    const lang = (document.documentElement.lang || navigator.language || 'en').toLowerCase();
+    if (lang.startsWith('zh-tw') || lang.startsWith('zh-hant')) {
+      return {
+        msg: '發生未預期的畫面錯誤，你的文件不會上傳。可重新載入或重設暫存設定後再試。',
+        reset: '重設設定',
+        reload: '重新載入',
+        close: '關閉'
+      };
+    }
+    if (lang.startsWith('zh')) {
+      return {
+        msg: '发生未预期的页面错误，你的文档不会上传。可重新加载或重置本地设置后重试。',
+        reset: '重置设置',
+        reload: '重新加载',
+        close: '关闭'
+      };
+    }
+    return {
+      msg: 'An unexpected error occurred. Your document stays on this device. Reload or reset saved settings to recover.',
+      reset: 'Reset settings',
+      reload: 'Reload',
+      close: 'Dismiss'
+    };
+  }
+
+  function showErrorEscape() {
+    if (errorEscapeEl && document.body?.contains(errorEscapeEl)) return;
+    if (!document.body) return;
+    const copy = getErrorCopy();
+    const box = document.createElement('div');
+    box.id = 'errorEscapeBanner';
+    box.className = 'error-escape';
+    box.setAttribute('role', 'alert');
+
+    const text = document.createElement('p');
+    text.className = 'error-escape-text';
+    text.textContent = copy.msg;
+    box.appendChild(text);
+
+    const actions = document.createElement('div');
+    actions.className = 'error-escape-actions';
+
+    const reloadBtn = document.createElement('button');
+    reloadBtn.type = 'button';
+    reloadBtn.className = 'btn btn-primary btn-sm';
+    reloadBtn.textContent = copy.reload;
+    reloadBtn.addEventListener('click', () => {
+      try { window.history.go(0); } catch { box.remove(); errorEscapeEl = null; }
+    });
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-red-soft btn-sm';
+    resetBtn.textContent = copy.reset;
+    resetBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(TRAY_STORAGE_KEY); } catch { /* ignore */ }
+      try { localStorage.removeItem(LANG_STORAGE_KEY); } catch { /* ignore */ }
+      try { window.history.go(0); } catch { box.remove(); errorEscapeEl = null; }
+    });
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'btn btn-ghost btn-sm';
+    dismissBtn.textContent = copy.close;
+    dismissBtn.addEventListener('click', () => {
+      box.remove();
+      errorEscapeEl = null;
+    });
+
+    actions.appendChild(reloadBtn);
+    actions.appendChild(resetBtn);
+    actions.appendChild(dismissBtn);
+    box.appendChild(actions);
+    document.body.appendChild(box);
+    errorEscapeEl = box;
+  }
+
+  window.addEventListener('error', () => {
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showErrorEscape();
+  });
 
   // ==================== State ====================
   let currentLang = 'en';
@@ -4981,7 +5209,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   // ==================== Toast with optional Undo ====================
   let toastTimer = null;
-  function showToast(msg, undoAction) {
+  function showToast(msg, undoAction, durationMs) {
     toastTextEl.textContent = msg;
     if (undoAction) {
       toastUndoBtn.hidden = false;
@@ -4997,10 +5225,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
+    const delay = typeof durationMs === 'number' ? durationMs : (undoAction ? 5000 : 1800);
     toastTimer = setTimeout(() => {
       toastEl.classList.remove('show');
       toastUndoBtn.hidden = true;
-    }, undoAction ? 5000 : 2800);
+    }, delay);
   }
 
   // ==================== Storage Helpers (history.mjs compatible) ====================
@@ -5014,23 +5243,34 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
 
+  function sanitizeTrayItems(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(item =>
+      item && typeof item.dataUrl === 'string' && item.dataUrl.startsWith('data:image/') &&
+      typeof item.aspect === 'number' && Number.isFinite(item.aspect) && item.aspect > 0
+    ).slice(0, MAX_TRAY_ITEMS);
+  }
+
   function loadTray() {
     try {
       const raw = readStored(TRAY_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(item =>
-        item && typeof item.dataUrl === 'string' && item.dataUrl.startsWith('data:image/') &&
-        typeof item.aspect === 'number' && Number.isFinite(item.aspect) && item.aspect > 0
-      ).slice(0, MAX_TRAY_ITEMS);
+      if (Array.isArray(parsed)) return sanitizeTrayItems(parsed);
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.items)) {
+        return sanitizeTrayItems(parsed.items);
+      }
+      return [];
     } catch {
       return [];
     }
   }
 
   function persistTray() {
-    writeStored(TRAY_STORAGE_KEY, JSON.stringify(savedTray));
+    writeStored(TRAY_STORAGE_KEY, JSON.stringify({
+      schemaVersion: TRAY_SCHEMA_VERSION,
+      items: savedTray
+    }));
   }
 
   // ==================== Language & Metadata ====================
@@ -5590,9 +5830,35 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   });
 
   window.addEventListener('keydown', e => {
+    const active = document.activeElement;
+    const isTyping = /^(INPUT|TEXTAREA|SELECT)$/.test(active?.tagName || '') || Boolean(active?.isContentEditable);
+
+    if (e.key === 'Escape') {
+      const openModals = document.querySelectorAll('.modal-backdrop.open');
+      if (openModals.length > 0) {
+        const topModal = openModals[openModals.length - 1];
+        e.preventDefault();
+        if (topModal.id === 'stampModal' && cropActive) {
+          setCropMode(false);
+          return;
+        }
+        closeModal(topModal.id);
+      }
+      return;
+    }
+
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping) {
+      if (!document.querySelector('.modal-backdrop.open') && !helpDialog.open) {
+        e.preventDefault();
+        shareStatusEl.textContent = '';
+        helpDialog.showModal();
+      }
+      return;
+    }
+
     if (!selectedItemId) return;
     if (document.querySelector('.modal-backdrop.open') || helpDialog.open) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
+    if (isTyping) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       deleteItem(selectedItemId);
@@ -5665,18 +5931,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   // ==================== Modal Controls ====================
+  let lastFocusedBeforeModal = null;
   function openModal(id) {
-    document.getElementById(id).classList.add('open');
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    lastFocusedBeforeModal = document.activeElement;
+    modal.classList.add('open');
   }
   function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.remove('open');
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function' &&
+        document.contains(lastFocusedBeforeModal) && !document.querySelector('.modal-backdrop.open')) {
+      try { lastFocusedBeforeModal.focus({ preventScroll: true }); } catch { /* ignore */ }
+      lastFocusedBeforeModal = null;
+    }
   }
   document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
   });
   document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
     backdrop.addEventListener('click', e => {
-      if (e.target === backdrop) backdrop.classList.remove('open');
+      if (e.target === backdrop) closeModal(backdrop.id);
     });
   });
 
@@ -5771,16 +6048,22 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   document.querySelectorAll('#sigModal .color-dot').forEach(dot => {
     dot.addEventListener('click', () => {
-      document.querySelectorAll('#sigModal .color-dot').forEach(d => d.classList.remove('active'));
-      dot.classList.add('active');
+      document.querySelectorAll('#sigModal .color-dot').forEach(d => {
+        const active = d === dot;
+        d.classList.toggle('active', active);
+        d.setAttribute('aria-pressed', String(active));
+      });
       sigColor = dot.dataset.color;
     });
   });
 
   document.querySelectorAll('#sigWidthGroup .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#sigWidthGroup .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('#sigWidthGroup .seg-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       sigWidth = parseFloat(btn.dataset.width);
     });
   });
@@ -5921,7 +6204,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function updatePresetButtons() {
     document.querySelectorAll('#stampPresetGroup .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.preset === activePreset);
+      const active = b.dataset.preset === activePreset;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -6148,8 +6433,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   document.querySelectorAll('#stampModeGroup .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       stampMode = btn.dataset.mode;
       processStampExtraction();
     });
@@ -6258,7 +6546,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   document.getElementById('resetSampleStampBtn').addEventListener('click', () => {
     stampMode = 'red';
-    document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'red'));
+    document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => {
+      const active = b.dataset.mode === 'red';
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     applyStampPreset('daylight');
     generateSampleStampPhoto();
   });
@@ -6267,8 +6559,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
+    reader.onerror = () => showToast(t('toastStampEmpty'));
     reader.onload = ev => {
       const img = new Image();
+      img.onerror = () => showToast(t('toastStampEmpty'));
       img.onload = () => {
         const maxSide = 1024;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
@@ -6326,7 +6620,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function syncTextColorDots() {
     document.querySelectorAll('#textColorDots .color-dot').forEach(dot => {
-      dot.classList.toggle('active', dot.dataset.tcolor === textNoteColor);
+      const active = dot.dataset.tcolor === textNoteColor;
+      dot.classList.toggle('active', active);
+      dot.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -6441,8 +6737,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
 
     const reader = new FileReader();
+    reader.onerror = () => showToast(t('toastPdfError'));
     reader.onload = ev => {
       const img = new Image();
+      img.onerror = () => showToast(t('toastPdfError'));
       img.onload = () => {
         if (pdfHandle) { pdfHandle.destroy(); pdfHandle = null; }
         customDocImg = img;
@@ -6496,15 +6794,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   prevPageBtn.addEventListener('click', async () => {
     if (currentPage <= 1) return;
+    const prev = currentPage;
     currentPage--;
     selectedItemId = null;
-    await renderPdfPage(currentPage);
+    try {
+      await renderPdfPage(currentPage);
+    } catch {
+      currentPage = prev;
+      updatePageNav();
+      showToast(t('toastPdfError'));
+    }
   });
   nextPageBtn.addEventListener('click', async () => {
     if (currentPage >= totalPages) return;
+    const prev = currentPage;
     currentPage++;
     selectedItemId = null;
-    await renderPdfPage(currentPage);
+    try {
+      await renderPdfPage(currentPage);
+    } catch {
+      currentPage = prev;
+      updatePageNav();
+      showToast(t('toastPdfError'));
+    }
   });
 
   document.getElementById('resetDocBtn').addEventListener('click', () => {
@@ -6644,18 +6956,22 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   async function openExportPreview() {
-    const outCanvas = await compositeCanvasForPage(docCanvas, currentItems(), pageAspect);
-    const dataUrl = outCanvas.toDataURL('image/png');
-    const approxKB = Math.round((dataUrl.length * 3) / 4 / 1024);
+    try {
+      const outCanvas = await compositeCanvasForPage(docCanvas, currentItems(), pageAspect);
+      const dataUrl = outCanvas.toDataURL('image/png');
+      const approxKB = Math.round((dataUrl.length * 3) / 4 / 1024);
 
-    if (lastExportPngUrl) { URL.revokeObjectURL(lastExportPngUrl); lastExportPngUrl = null; }
-    document.getElementById('exportPreviewImg').setAttribute('src', dataUrl);
-    const dlLink = document.getElementById('downloadPngLink');
-    dlLink.setAttribute('href', dataUrl);
-    dlLink.setAttribute('download', `SignLocal-Signed-P${currentPage}.png`);
-    document.getElementById('exportSizeText').textContent = `${outCanvas.width}×${outCanvas.height} · ~${approxKB} KB`;
-    updateExportNotes();
-    openModal('exportModal');
+      if (lastExportPngUrl) { URL.revokeObjectURL(lastExportPngUrl); lastExportPngUrl = null; }
+      document.getElementById('exportPreviewImg').setAttribute('src', dataUrl);
+      const dlLink = document.getElementById('downloadPngLink');
+      dlLink.setAttribute('href', dataUrl);
+      dlLink.setAttribute('download', `SignLocal-Signed-P${currentPage}.png`);
+      document.getElementById('exportSizeText').textContent = `${outCanvas.width}×${outCanvas.height} · ~${approxKB} KB`;
+      updateExportNotes();
+      openModal('exportModal');
+    } catch {
+      showToast(t('toastPdfError'));
+    }
   }
 
   document.getElementById('downloadPngLink').addEventListener('click', () => {
@@ -6699,12 +7015,32 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       a.click();
       a.remove();
       showToast(t('toastPdfExported', { n: renderedPages.length }));
+    } catch {
+      showToast(t('toastPdfError'));
     } finally {
       pdfBtn.disabled = false;
     }
   });
 
   // ==================== Share (R053: official link only, zero doc data) ====================
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+
   async function shareOfficialLink(statusTarget) {
     const payload = { title: 'SignLocal', text: t('shareText'), url: OFFICIAL_URL };
     try {
@@ -6719,12 +7055,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(OFFICIAL_URL);
         if (statusTarget) statusTarget.textContent = t('shareCopied');
-        showToast(t('shareCopied'));
+        showToast(t('shareCopied'), null, 1800);
         return;
       }
     } catch { /* fall back below */ }
+    if (fallbackCopyText(OFFICIAL_URL)) {
+      if (statusTarget) statusTarget.textContent = t('shareCopied');
+      showToast(t('shareCopied'), null, 1800);
+      return;
+    }
     if (statusTarget) statusTarget.textContent = t('shareFailed') + ' ' + OFFICIAL_URL;
-    showToast(t('shareFailed') + ' ' + OFFICIAL_URL);
+    showToast(t('shareFailed') + ' ' + OFFICIAL_URL, null, 2800);
   }
 
   // ==================== Wire Up Events ====================

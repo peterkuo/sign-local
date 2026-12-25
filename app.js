@@ -5,8 +5,96 @@
   const MORE_APPS_URL = 'https://peterkuo.github.io/webApps/';
   const LANG_STORAGE_KEY = 'sign-local:lang';
   const TRAY_STORAGE_KEY = 'sign-local:saved-stamps';
+  const TRAY_SCHEMA_VERSION = 1;
   const MAX_TRAY_ITEMS = 6;
   const DEFAULT_ASPECT = 210 / 297;
+
+  // ==================== Global Error Escape Hatch ====================
+  let errorEscapeEl = null;
+  function getErrorCopy() {
+    const lang = (document.documentElement.lang || navigator.language || 'en').toLowerCase();
+    if (lang.startsWith('zh-tw') || lang.startsWith('zh-hant')) {
+      return {
+        msg: '發生未預期的畫面錯誤，你的文件不會上傳。可重新載入或重設暫存設定後再試。',
+        reset: '重設設定',
+        reload: '重新載入',
+        close: '關閉'
+      };
+    }
+    if (lang.startsWith('zh')) {
+      return {
+        msg: '发生未预期的页面错误，你的文档不会上传。可重新加载或重置本地设置后重试。',
+        reset: '重置设置',
+        reload: '重新加载',
+        close: '关闭'
+      };
+    }
+    return {
+      msg: 'An unexpected error occurred. Your document stays on this device. Reload or reset saved settings to recover.',
+      reset: 'Reset settings',
+      reload: 'Reload',
+      close: 'Dismiss'
+    };
+  }
+
+  function showErrorEscape() {
+    if (errorEscapeEl && document.body?.contains(errorEscapeEl)) return;
+    if (!document.body) return;
+    const copy = getErrorCopy();
+    const box = document.createElement('div');
+    box.id = 'errorEscapeBanner';
+    box.className = 'error-escape';
+    box.setAttribute('role', 'alert');
+
+    const text = document.createElement('p');
+    text.className = 'error-escape-text';
+    text.textContent = copy.msg;
+    box.appendChild(text);
+
+    const actions = document.createElement('div');
+    actions.className = 'error-escape-actions';
+
+    const reloadBtn = document.createElement('button');
+    reloadBtn.type = 'button';
+    reloadBtn.className = 'btn btn-primary btn-sm';
+    reloadBtn.textContent = copy.reload;
+    reloadBtn.addEventListener('click', () => {
+      try { window.history.go(0); } catch { box.remove(); errorEscapeEl = null; }
+    });
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-red-soft btn-sm';
+    resetBtn.textContent = copy.reset;
+    resetBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(TRAY_STORAGE_KEY); } catch { /* ignore */ }
+      try { localStorage.removeItem(LANG_STORAGE_KEY); } catch { /* ignore */ }
+      try { window.history.go(0); } catch { box.remove(); errorEscapeEl = null; }
+    });
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'btn btn-ghost btn-sm';
+    dismissBtn.textContent = copy.close;
+    dismissBtn.addEventListener('click', () => {
+      box.remove();
+      errorEscapeEl = null;
+    });
+
+    actions.appendChild(reloadBtn);
+    actions.appendChild(resetBtn);
+    actions.appendChild(dismissBtn);
+    box.appendChild(actions);
+    document.body.appendChild(box);
+    errorEscapeEl = box;
+  }
+
+  window.addEventListener('error', () => {
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showErrorEscape();
+  });
 
   // ==================== State ====================
   let currentLang = 'en';
@@ -81,7 +169,7 @@
 
   // ==================== Toast with optional Undo ====================
   let toastTimer = null;
-  function showToast(msg, undoAction) {
+  function showToast(msg, undoAction, durationMs) {
     toastTextEl.textContent = msg;
     if (undoAction) {
       toastUndoBtn.hidden = false;
@@ -97,10 +185,11 @@
     }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
+    const delay = typeof durationMs === 'number' ? durationMs : (undoAction ? 5000 : 1800);
     toastTimer = setTimeout(() => {
       toastEl.classList.remove('show');
       toastUndoBtn.hidden = true;
-    }, undoAction ? 5000 : 2800);
+    }, delay);
   }
 
   // ==================== Storage Helpers (history.mjs compatible) ====================
@@ -114,23 +203,34 @@
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }
 
+  function sanitizeTrayItems(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(item =>
+      item && typeof item.dataUrl === 'string' && item.dataUrl.startsWith('data:image/') &&
+      typeof item.aspect === 'number' && Number.isFinite(item.aspect) && item.aspect > 0
+    ).slice(0, MAX_TRAY_ITEMS);
+  }
+
   function loadTray() {
     try {
       const raw = readStored(TRAY_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(item =>
-        item && typeof item.dataUrl === 'string' && item.dataUrl.startsWith('data:image/') &&
-        typeof item.aspect === 'number' && Number.isFinite(item.aspect) && item.aspect > 0
-      ).slice(0, MAX_TRAY_ITEMS);
+      if (Array.isArray(parsed)) return sanitizeTrayItems(parsed);
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.items)) {
+        return sanitizeTrayItems(parsed.items);
+      }
+      return [];
     } catch {
       return [];
     }
   }
 
   function persistTray() {
-    writeStored(TRAY_STORAGE_KEY, JSON.stringify(savedTray));
+    writeStored(TRAY_STORAGE_KEY, JSON.stringify({
+      schemaVersion: TRAY_SCHEMA_VERSION,
+      items: savedTray
+    }));
   }
 
   // ==================== Language & Metadata ====================
@@ -690,9 +790,35 @@
   });
 
   window.addEventListener('keydown', e => {
+    const active = document.activeElement;
+    const isTyping = /^(INPUT|TEXTAREA|SELECT)$/.test(active?.tagName || '') || Boolean(active?.isContentEditable);
+
+    if (e.key === 'Escape') {
+      const openModals = document.querySelectorAll('.modal-backdrop.open');
+      if (openModals.length > 0) {
+        const topModal = openModals[openModals.length - 1];
+        e.preventDefault();
+        if (topModal.id === 'stampModal' && cropActive) {
+          setCropMode(false);
+          return;
+        }
+        closeModal(topModal.id);
+      }
+      return;
+    }
+
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping) {
+      if (!document.querySelector('.modal-backdrop.open') && !helpDialog.open) {
+        e.preventDefault();
+        shareStatusEl.textContent = '';
+        helpDialog.showModal();
+      }
+      return;
+    }
+
     if (!selectedItemId) return;
     if (document.querySelector('.modal-backdrop.open') || helpDialog.open) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
+    if (isTyping) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       deleteItem(selectedItemId);
@@ -765,18 +891,29 @@
   }
 
   // ==================== Modal Controls ====================
+  let lastFocusedBeforeModal = null;
   function openModal(id) {
-    document.getElementById(id).classList.add('open');
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    lastFocusedBeforeModal = document.activeElement;
+    modal.classList.add('open');
   }
   function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.remove('open');
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function' &&
+        document.contains(lastFocusedBeforeModal) && !document.querySelector('.modal-backdrop.open')) {
+      try { lastFocusedBeforeModal.focus({ preventScroll: true }); } catch { /* ignore */ }
+      lastFocusedBeforeModal = null;
+    }
   }
   document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
   });
   document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
     backdrop.addEventListener('click', e => {
-      if (e.target === backdrop) backdrop.classList.remove('open');
+      if (e.target === backdrop) closeModal(backdrop.id);
     });
   });
 
@@ -871,16 +1008,22 @@
 
   document.querySelectorAll('#sigModal .color-dot').forEach(dot => {
     dot.addEventListener('click', () => {
-      document.querySelectorAll('#sigModal .color-dot').forEach(d => d.classList.remove('active'));
-      dot.classList.add('active');
+      document.querySelectorAll('#sigModal .color-dot').forEach(d => {
+        const active = d === dot;
+        d.classList.toggle('active', active);
+        d.setAttribute('aria-pressed', String(active));
+      });
       sigColor = dot.dataset.color;
     });
   });
 
   document.querySelectorAll('#sigWidthGroup .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#sigWidthGroup .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('#sigWidthGroup .seg-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       sigWidth = parseFloat(btn.dataset.width);
     });
   });
@@ -1021,7 +1164,9 @@
 
   function updatePresetButtons() {
     document.querySelectorAll('#stampPresetGroup .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.preset === activePreset);
+      const active = b.dataset.preset === activePreset;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -1248,8 +1393,11 @@
 
   document.querySelectorAll('#stampModeGroup .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       stampMode = btn.dataset.mode;
       processStampExtraction();
     });
@@ -1358,7 +1506,11 @@
 
   document.getElementById('resetSampleStampBtn').addEventListener('click', () => {
     stampMode = 'red';
-    document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'red'));
+    document.querySelectorAll('#stampModeGroup .seg-btn').forEach(b => {
+      const active = b.dataset.mode === 'red';
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     applyStampPreset('daylight');
     generateSampleStampPhoto();
   });
@@ -1367,8 +1519,10 @@
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
+    reader.onerror = () => showToast(t('toastStampEmpty'));
     reader.onload = ev => {
       const img = new Image();
+      img.onerror = () => showToast(t('toastStampEmpty'));
       img.onload = () => {
         const maxSide = 1024;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
@@ -1426,7 +1580,9 @@
 
   function syncTextColorDots() {
     document.querySelectorAll('#textColorDots .color-dot').forEach(dot => {
-      dot.classList.toggle('active', dot.dataset.tcolor === textNoteColor);
+      const active = dot.dataset.tcolor === textNoteColor;
+      dot.classList.toggle('active', active);
+      dot.setAttribute('aria-pressed', String(active));
     });
   }
 
@@ -1541,8 +1697,10 @@
     }
 
     const reader = new FileReader();
+    reader.onerror = () => showToast(t('toastPdfError'));
     reader.onload = ev => {
       const img = new Image();
+      img.onerror = () => showToast(t('toastPdfError'));
       img.onload = () => {
         if (pdfHandle) { pdfHandle.destroy(); pdfHandle = null; }
         customDocImg = img;
@@ -1596,15 +1754,29 @@
 
   prevPageBtn.addEventListener('click', async () => {
     if (currentPage <= 1) return;
+    const prev = currentPage;
     currentPage--;
     selectedItemId = null;
-    await renderPdfPage(currentPage);
+    try {
+      await renderPdfPage(currentPage);
+    } catch {
+      currentPage = prev;
+      updatePageNav();
+      showToast(t('toastPdfError'));
+    }
   });
   nextPageBtn.addEventListener('click', async () => {
     if (currentPage >= totalPages) return;
+    const prev = currentPage;
     currentPage++;
     selectedItemId = null;
-    await renderPdfPage(currentPage);
+    try {
+      await renderPdfPage(currentPage);
+    } catch {
+      currentPage = prev;
+      updatePageNav();
+      showToast(t('toastPdfError'));
+    }
   });
 
   document.getElementById('resetDocBtn').addEventListener('click', () => {
@@ -1744,18 +1916,22 @@
   }
 
   async function openExportPreview() {
-    const outCanvas = await compositeCanvasForPage(docCanvas, currentItems(), pageAspect);
-    const dataUrl = outCanvas.toDataURL('image/png');
-    const approxKB = Math.round((dataUrl.length * 3) / 4 / 1024);
+    try {
+      const outCanvas = await compositeCanvasForPage(docCanvas, currentItems(), pageAspect);
+      const dataUrl = outCanvas.toDataURL('image/png');
+      const approxKB = Math.round((dataUrl.length * 3) / 4 / 1024);
 
-    if (lastExportPngUrl) { URL.revokeObjectURL(lastExportPngUrl); lastExportPngUrl = null; }
-    document.getElementById('exportPreviewImg').setAttribute('src', dataUrl);
-    const dlLink = document.getElementById('downloadPngLink');
-    dlLink.setAttribute('href', dataUrl);
-    dlLink.setAttribute('download', `SignLocal-Signed-P${currentPage}.png`);
-    document.getElementById('exportSizeText').textContent = `${outCanvas.width}×${outCanvas.height} · ~${approxKB} KB`;
-    updateExportNotes();
-    openModal('exportModal');
+      if (lastExportPngUrl) { URL.revokeObjectURL(lastExportPngUrl); lastExportPngUrl = null; }
+      document.getElementById('exportPreviewImg').setAttribute('src', dataUrl);
+      const dlLink = document.getElementById('downloadPngLink');
+      dlLink.setAttribute('href', dataUrl);
+      dlLink.setAttribute('download', `SignLocal-Signed-P${currentPage}.png`);
+      document.getElementById('exportSizeText').textContent = `${outCanvas.width}×${outCanvas.height} · ~${approxKB} KB`;
+      updateExportNotes();
+      openModal('exportModal');
+    } catch {
+      showToast(t('toastPdfError'));
+    }
   }
 
   document.getElementById('downloadPngLink').addEventListener('click', () => {
@@ -1799,12 +1975,32 @@
       a.click();
       a.remove();
       showToast(t('toastPdfExported', { n: renderedPages.length }));
+    } catch {
+      showToast(t('toastPdfError'));
     } finally {
       pdfBtn.disabled = false;
     }
   });
 
   // ==================== Share (R053: official link only, zero doc data) ====================
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+
   async function shareOfficialLink(statusTarget) {
     const payload = { title: 'SignLocal', text: t('shareText'), url: OFFICIAL_URL };
     try {
@@ -1819,12 +2015,17 @@
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(OFFICIAL_URL);
         if (statusTarget) statusTarget.textContent = t('shareCopied');
-        showToast(t('shareCopied'));
+        showToast(t('shareCopied'), null, 1800);
         return;
       }
     } catch { /* fall back below */ }
+    if (fallbackCopyText(OFFICIAL_URL)) {
+      if (statusTarget) statusTarget.textContent = t('shareCopied');
+      showToast(t('shareCopied'), null, 1800);
+      return;
+    }
     if (statusTarget) statusTarget.textContent = t('shareFailed') + ' ' + OFFICIAL_URL;
-    showToast(t('shareFailed') + ' ' + OFFICIAL_URL);
+    showToast(t('shareFailed') + ' ' + OFFICIAL_URL, null, 2800);
   }
 
   // ==================== Wire Up Events ====================

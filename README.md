@@ -2,7 +2,7 @@
 
 **[Open SignLocal](https://peterkuo.github.io/sign-local/)** · [Public App Directory](https://peterkuo.github.io/webApps/)
 
-SignLocal (`v002 · Beta`) is a free, ad-free, **100% local & offline** document signing and photo-to-transparent stamp web app for phones, tablets, and desktops. All PDF rendering, handwriting smoothing, stamp background removal, and PNG/PDF export run entirely inside your browser — zero uploads, zero accounts.
+SignLocal (`v003 · Beta`) is a free, ad-free, **100% local & offline** document signing and photo-to-transparent stamp web app for phones, tablets, and desktops. All PDF rendering, handwriting smoothing, stamp background removal, and PNG/PDF export run entirely inside your browser — zero uploads, zero accounts.
 
 ## Features
 
