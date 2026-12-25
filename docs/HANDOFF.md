@@ -26,7 +26,8 @@
 - 2026-12-25：以 `C:\projects\webApp\webapp-kit` 最新範本與五份共用規範建立（保留 `.webapp-kit` 基準與 `docs/WEBAPP-RULES.md` 快照）。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 發布同步階段更新（見最後實際回報）。
+- GitHub 公開目錄 `peterkuo/webApps`：已收錄第 43 項（`app42` / `summary42`，`data-version-file data-beta`，`writingTools`，18 語系名稱與簡介、雙語 showcase 頁面與 SVG 卡片、`sitemap.xml`），`v108`（commit `3692b43b8c28453fda61d015672d555e56b242f7`）36/36 測試通過並已推送。
+- 本機 `catalog.local` / `webApps.html`：已於收尾階段透過 `catalog.mjs --add sign-local` 登記（如因本機 DNS 對 `*.github.io` 逾時導致 `sitemap-sync` 或遠端版號刷新待補，依最終回報標明）。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -38,8 +39,9 @@ node tools/publish.mjs
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/sign-local`（public）
-- 分支 / Pages 來源：`main` 根目錄 `/`
-- 正式網址：`https://peterkuo.github.io/sign-local/`
+- 首發提交：`fe17e0a6fd5f87c91bacd42de31782898083ad0c`
+- 分支 / Pages 來源：`main` 根目錄 `/`（Deployment `8833093277`，`state: "success"`）
+- 正式網址：`https://peterkuo.github.io/sign-local/`（經 `185.199.108.153` TLS SNI 實測 `HTTP 200` 且 `version.js` 回傳 `const RELEASE = 'v001';`）
 
 ## 如何查核線上版本與本機待發布內容
 ```sh
