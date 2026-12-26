@@ -543,6 +543,12 @@ body {
   padding: 0;
 }
 
+.tray-del::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
 .tray-del:hover {
   background: var(--stamp-red);
 }
@@ -885,6 +891,13 @@ body {
   color: var(--ink-secondary);
 }
 
+.text-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .text-input {
   width: 100%;
   min-height: 44px;
@@ -1164,6 +1177,15 @@ body {
   color: var(--ink-secondary);
 }
 
+.stamp-view-tabs {
+  display: none;
+  width: 100%;
+}
+
+.stamp-view-tabs .seg-btn {
+  flex: 1;
+}
+
 .stamp-compare {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1233,6 +1255,31 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.slider-details {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 4px;
+}
+
+.slider-details-summary {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slider-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
 }
 
 .slider-row {
@@ -1561,8 +1608,9 @@ pre {
 /* Toast */
 .toast {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
+  inset: auto auto 24px 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%) translateY(16px);
   background: var(--ink-primary);
   color: #FFFFFF;
@@ -1579,6 +1627,7 @@ pre {
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 24px);
+  overflow: visible;
 }
 
 .toast.show {
@@ -1672,19 +1721,19 @@ pre {
   .dock-btn {
     flex: 1;
     min-width: 0;
-    min-height: 52px;
+    min-height: 54px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 5px 1px;
+    gap: 4px;
+    padding: 6px 4px;
     border-radius: 10px;
     border: 1px solid transparent;
     background: transparent;
     color: var(--ink-primary);
     font: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -1697,11 +1746,20 @@ pre {
     color: var(--stamp-red-text);
   }
   .toast {
-    bottom: calc(74px + env(safe-area-inset-bottom));
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .stamp-view-tabs {
+    display: flex;
   }
   .stamp-compare {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
+  }
+  .stamp-compare[data-mobile-view="result"] .stamp-box-src {
+    display: none;
+  }
+  .stamp-compare[data-mobile-view="source"] .stamp-box-out {
+    display: none;
   }
   .preset-row {
     flex-direction: column;

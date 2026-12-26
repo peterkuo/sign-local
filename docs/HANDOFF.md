@@ -1,8 +1,8 @@
 # 專案交接（sign-local）
 
 ## 目標與使用情境
-- **SignLocal（本機 PDF 簽名＋拍照秒變透明印章）**，現行版本 **`v003 · Beta`**，完全免費、零廣告、100% 本機離線零上傳。
-- 適用自由工作者、中小企業與個人合約簽署；全裝置支援（桌面雙欄工作台＋行動端底部毛玻璃 Dock 列，6 項快捷鈕）。
+- **SignLocal（本機 PDF 簽名＋拍照秒變透明印章）**，現行版本 **`v005`**，完全免費、零廣告、100% 本機離線零上傳。
+- 適用自由工作者、中小企業與個人合約簽署；全裝置支援（桌面雙欄工作台＋行動端底部毛玻璃 4 鍵 Dock 列）。
 
 ## 使用者已確認的偏好、專案例外及原因
 - 2026-12-25（R2 升級全權委任）：依 `webapp-kit` `d6540e5` 最新規範全面升級、UI/微互動打磨、補齊 CI、封存 `v002`、編 `v003`、`git commit` 與 `git push origin main`（保留 `Beta` 標記，不改 `webApps` 公開清單由協調者統一批次同步）。
@@ -26,6 +26,11 @@
 - 授權與素材詳見 [docs/RIGHTS.md](RIGHTS.md)。
 
 ## 本次更新的通用偏好與範本同步狀態
+- **2026-12-26（`v005`，依 `docs/REVIEW.md` 修繕 Top 3 與關鍵 Bug）**：
+  - **行動端體驗升級**：手機 `.mobile-dock` 由 6 鍵精簡為 4 鍵（簽名／紅章／文字／暫存），字級放大至 `12px`、按鈕高度 `54px`，並將「今日日期」與「勾選符號 ✓」整合為 `#textModal` 頂部快捷膠囊；`#stampModal` 在 `≤900px` 改為單欄放大預覽＋頁籤切換（`透明結果`／`原圖／裁切`，進入裁切自動切至原圖、套用／取消自動切回結果），並將兩條進階滑桿收進 `<details>`「進階微調參數」。
+  - **操作手感與復原（R098 / R099）**：移除主頁 `#openStampBtn` 誤導的 `DEMO` 紅膠囊；`#toast` 改採 `popover="manual"` Top Layer 顯示；補齊畫布多步復原堆疊（`Ctrl/⌘+Z`、刪除物件與清空本頁皆附 Toast 一鍵復原）、方向鍵微調位置（`Shift` 加速）、非 Demo 文件置中智慧錯位落點、暫存匣去重與刪除鈕偽元素擴大熱區；匯出檔名改沿用 `<原檔名>-signed.pdf / -P{n}.png` 且多頁 PDF 顯示逐頁生成進度。
+  - **護城河與多頁工作流**：印章工作室新增「下載透明 PNG」（`#stampDownloadPngBtn`）供單獨保存去背印章；多頁 PDF 導覽列新增「套用至全部頁面」（`#applyAllPagesBtn`）一鍵複製選取簽章至所有頁面（支援復原）。
+  - **驗收結果**：`node tools/prepare-preview.mjs` 升版 `v005` 並重建 `offline.html`；`node --test tools/verify.mjs` 18/18 PASS；`stability-lint.mjs sign-local` 0 error / 0 warn；`stability-smoke.mjs sign-local` 5/5 gates PASS。
 - 2026-12-25：對齊 `webapp-kit` `d6540e5` — 升級四層 [docs/KNOWLEDGE.md](KNOWLEDGE.md)、對齊共用 Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、WCAG AA ≥ 4.5:1、`@media (prefers-reduced-motion: reduce)`、Open Graph `og:*`、統一微互動（1.8s Toast、`Esc` 關彈窗／取消裁切、`?` 開說明、`Ctrl/⌘+S` 存離線單檔）、防禦性前端（`schemaVersion: 1` + 全域錯誤逃生出口 + 零外部 CDN）、以及 `.github/workflows/verify.yml` + `tools/smoke.mjs`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
@@ -45,7 +50,7 @@ node tools/publish.mjs
 - 儲存庫：`https://github.com/peterkuo/sign-local`（public）
 - 分支 / Pages 來源：`main` 根目錄 `/`
 - 正式網址：`https://peterkuo.github.io/sign-local/`
-- 本版：`v003 · Beta`（前版 `v002` 已封存至 `history/v002.html`）
+- 本版：`v005`（已轉正，前版 `v004`、`v002`、`v001`）
 
 ## 如何查核線上版本與本機待發布內容
 ```sh

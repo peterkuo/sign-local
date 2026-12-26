@@ -561,6 +561,12 @@ body {
   padding: 0;
 }
 
+.tray-del::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
 .tray-del:hover {
   background: var(--stamp-red);
 }
@@ -903,6 +909,13 @@ body {
   color: var(--ink-secondary);
 }
 
+.text-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .text-input {
   width: 100%;
   min-height: 44px;
@@ -1182,6 +1195,15 @@ body {
   color: var(--ink-secondary);
 }
 
+.stamp-view-tabs {
+  display: none;
+  width: 100%;
+}
+
+.stamp-view-tabs .seg-btn {
+  flex: 1;
+}
+
 .stamp-compare {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1251,6 +1273,31 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.slider-details {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 4px;
+}
+
+.slider-details-summary {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slider-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
 }
 
 .slider-row {
@@ -1579,8 +1626,9 @@ pre {
 /* Toast */
 .toast {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
+  inset: auto auto 24px 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%) translateY(16px);
   background: var(--ink-primary);
   color: #FFFFFF;
@@ -1597,6 +1645,7 @@ pre {
   align-items: center;
   gap: 10px;
   max-width: calc(100vw - 24px);
+  overflow: visible;
 }
 
 .toast.show {
@@ -1690,19 +1739,19 @@ pre {
   .dock-btn {
     flex: 1;
     min-width: 0;
-    min-height: 52px;
+    min-height: 54px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 5px 1px;
+    gap: 4px;
+    padding: 6px 4px;
     border-radius: 10px;
     border: 1px solid transparent;
     background: transparent;
     color: var(--ink-primary);
     font: inherit;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -1715,11 +1764,20 @@ pre {
     color: var(--stamp-red-text);
   }
   .toast {
-    bottom: calc(74px + env(safe-area-inset-bottom));
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .stamp-view-tabs {
+    display: flex;
   }
   .stamp-compare {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
+  }
+  .stamp-compare[data-mobile-view="result"] .stamp-box-src {
+    display: none;
+  }
+  .stamp-compare[data-mobile-view="source"] .stamp-box-out {
+    display: none;
   }
   .preset-row {
     flex-direction: column;
@@ -1882,7 +1940,6 @@ pre {
             <div class="tool-meta">
               <span class="tool-name">
                 <span data-text="toolStamp">Photo to Clear Stamp</span>
-                <span class="magic-tag" data-text="magicTag">DEMO</span>
               </span>
               <span class="tool-desc" data-text="toolStampDesc">Remove paper gray · Crisp red seal</span>
             </div>
@@ -1956,6 +2013,7 @@ pre {
         <button type="button" class="btn btn-ghost btn-sm" id="prevPageBtn" data-text="prevPage">Prev</button>
         <span class="page-indicator" id="pageIndicator" dir="ltr">1 / 1</span>
         <button type="button" class="btn btn-ghost btn-sm" id="nextPageBtn" data-text="nextPage">Next</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="applyAllPagesBtn" data-text="applyAllPages" disabled>Apply to All Pages</button>
       </div>
 
       <div class="paper-shell" id="paperShell">
@@ -1980,19 +2038,11 @@ pre {
     </button>
     <button type="button" class="dock-btn featured" id="mOpenStampBtn">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>
-      <span data-text="mStamp">Clear Stamp</span>
+      <span data-text="mStamp">Stamp</span>
     </button>
     <button type="button" class="dock-btn" id="mAddTextBtn">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
       <span data-text="mText">Text</span>
-    </button>
-    <button type="button" class="dock-btn" id="mAddDateBtn">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      <span data-text="mDate">Date</span>
-    </button>
-    <button type="button" class="dock-btn" id="mAddCheckBtn">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-      <span data-text="mCheck">Check ✓</span>
     </button>
     <button type="button" class="dock-btn" id="mOpenTrayBtn">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -2071,8 +2121,13 @@ pre {
           </div>
         </div>
 
-        <div class="stamp-compare">
-          <div class="stamp-box">
+        <div class="stamp-view-tabs seg-group" id="stampViewTabs" role="tablist">
+          <button type="button" class="seg-btn active" data-view="result" data-text="stampTabResult" aria-pressed="true">Transparent Result</button>
+          <button type="button" class="seg-btn" data-view="source" data-text="stampTabSource" aria-pressed="false">Original / Crop</button>
+        </div>
+
+        <div class="stamp-compare" id="stampCompare" data-mobile-view="result">
+          <div class="stamp-box stamp-box-src">
             <div class="stamp-box-label">
               <span data-text="origPhotoLabel">Original Photo (Paper + Shadow)</span>
             </div>
@@ -2082,7 +2137,7 @@ pre {
             </div>
           </div>
 
-          <div class="stamp-box">
+          <div class="stamp-box stamp-box-out">
             <div class="stamp-box-label">
               <span data-text="resultPhotoLabel">Live Transparent Output</span>
               <button type="button" class="btn btn-ghost btn-sm compact-btn" id="toggleVerifyBgBtn" data-text="toggleGridBg">Grid Verify</button>
@@ -2102,25 +2157,33 @@ pre {
               <button type="button" class="seg-btn" data-preset="contrast" data-text="presetContrast" aria-pressed="false">High Contrast</button>
             </div>
           </div>
-          <div class="slider-row">
-            <div class="slider-head">
-              <span data-text="thresholdLabel">Paper Shadow Removal Threshold</span>
-              <span class="slider-val" id="thresholdVal">58%</span>
+          <details class="slider-details" id="stampAdvancedDetails">
+            <summary class="slider-details-summary" data-text="stampFineTune">Fine-tune Parameters</summary>
+            <div class="slider-details-body">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span data-text="thresholdLabel">Paper Shadow Removal Threshold</span>
+                  <span class="slider-val" id="thresholdVal">58%</span>
+                </div>
+                <input type="range" id="thresholdSlider" min="15" max="90" value="58" aria-label="Paper Shadow Removal Threshold">
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span data-text="purityLabel">Ink Purity &amp; Color Boost</span>
+                  <span class="slider-val" id="purityVal">72%</span>
+                </div>
+                <input type="range" id="puritySlider" min="0" max="100" value="72" aria-label="Ink Purity &amp; Color Boost">
+              </div>
             </div>
-            <input type="range" id="thresholdSlider" min="15" max="90" value="58" aria-label="Paper Shadow Removal Threshold">
-          </div>
-          <div class="slider-row">
-            <div class="slider-head">
-              <span data-text="purityLabel">Ink Purity &amp; Color Boost</span>
-              <span class="slider-val" id="purityVal">72%</span>
-            </div>
-            <input type="range" id="puritySlider" min="0" max="100" value="72" aria-label="Ink Purity &amp; Color Boost">
-          </div>
+          </details>
         </div>
       </div>
       <div class="modal-footer">
         <span class="footer-tip" data-text="stampFooterTip">100% local Canvas pixel processing — zero gray box over contract lines.</span>
-        <button type="button" class="btn btn-red" id="stampInsertBtn" data-text="stampOnDoc">Stamp onto Document</button>
+        <div class="footer-group">
+          <button type="button" class="btn btn-ghost btn-sm" id="stampDownloadPngBtn" data-text="downloadStampPng">Save Stamp PNG</button>
+          <button type="button" class="btn btn-red" id="stampInsertBtn" data-text="stampOnDoc">Stamp onto Document</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2186,6 +2249,10 @@ pre {
         <button type="button" class="modal-close" data-close="textModal" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
+        <div class="text-quick-chips" id="textQuickChips">
+          <button type="button" class="btn btn-ghost btn-sm" id="quickDateChip" data-text="toolDate">Today Date</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="quickCheckChip" data-text="toolCheck">Checkmark ✓</button>
+        </div>
         <label class="text-field-label" for="textNoteInput" data-text="textNoteLabel">Name, Tax ID, or short note</label>
         <input type="text" id="textNoteInput" class="text-input" maxlength="80" autocomplete="off" data-placeholder="textNotePlaceholder" placeholder="e.g. Yu-Chen Lin · Tax ID 90482715">
         <div class="sig-controls">
@@ -2258,12 +2325,12 @@ SOFTWARE.</pre></details>
   </dialog>
 
   <!-- Toast Notification with optional Undo button -->
-  <div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual">
     <span id="toastText"></span>
     <button type="button" id="toastUndoBtn" class="toast-undo" hidden></button>
   </div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -2980,10 +3047,11 @@ const uiEN = {
   uploadDoc: 'Open PDF / Image',
   dropHint: 'Drop a PDF or image here to sign locally',
   clearAll: 'Clear Page',
-  stageHint: 'Drag to move · pull red corner to resize · Delete key removes selected item.',
+  stageHint: 'Drag to move · pull red corner to resize · Delete removes · Ctrl+Z undoes.',
   placedLabel: 'Placed',
   prevPage: 'Prev',
   nextPage: 'Next',
+  applyAllPages: 'Apply to All Pages',
   pageLabel: 'Page',
   mSign: 'Sign',
   mStamp: 'Stamp',
@@ -3025,6 +3093,9 @@ const uiEN = {
   useSampleStamp: 'Sample Stamp',
   origPhotoLabel: 'Original Photo (Paper + Shadow)',
   resultPhotoLabel: 'Live Transparent Output',
+  stampTabResult: 'Transparent Result',
+  stampTabSource: 'Original / Crop',
+  stampFineTune: 'Fine-tune Parameters',
   toggleGridBg: 'Grid Verify',
   presetLabel: 'Lighting Preset',
   presetDaylight: 'Daylight',
@@ -3033,12 +3104,14 @@ const uiEN = {
   thresholdLabel: 'Paper Shadow Removal Threshold',
   purityLabel: 'Ink Purity & Color Boost',
   stampFooterTip: '100% local Canvas pixel processing — zero gray box over contract lines.',
+  downloadStampPng: 'Save Stamp PNG',
   stampOnDoc: 'Stamp onto Document',
   exportModalTitle: 'Preview & Export Signed Document',
   exportSafeNote: 'Composited locally in your browser. Zero files leave this device.',
   exportAllPagesNote: 'PDF export bundles all pages ({n}). PNG exports the current page.',
   printPdf: 'Print / Save PDF',
   downloadPdf: 'Download PDF',
+  exportingPdfProgress: 'Generating {current} / {total}…',
   downloadPng: 'Download PNG',
   undoClearBtn: 'Undo',
   helpIntroTitle: '100% Local & Private',
@@ -3069,7 +3142,11 @@ const uiEN = {
   toastCustomStamp: 'Photo loaded — crop, switch lighting preset, or rotate 90° to refine.',
   toastRotated: 'Rotated photo 90°.',
   toastPdfExported: 'PDF downloaded locally ({n} page(s)).',
-  toastPngExported: 'High-res PNG downloaded locally.'
+  toastPngExported: 'High-res PNG downloaded locally.',
+  toastItemDeleted: 'Item removed.',
+  toastUndone: 'Undone.',
+  toastStampPngDownloaded: 'Transparent stamp PNG saved locally.',
+  toastAppliedAllPages: 'Copied selected item to all {n} pages.'
 };
 
 const uiZhTW = {
@@ -3096,10 +3173,11 @@ const uiZhTW = {
   uploadDoc: '開啟 PDF / 圖片',
   dropHint: '拖放 PDF 或圖片到此處即可本機簽署',
   clearAll: '清空本頁',
-  stageHint: '拖曳可自由定位・拉右下紅點等比縮放・按 Delete 可刪除選中物件',
+  stageHint: '拖曳可自由定位・拉右下紅點等比縮放・Delete 刪除・Ctrl+Z 復原',
   placedLabel: '已放置',
   prevPage: '上一頁',
   nextPage: '下一頁',
+  applyAllPages: '套用至全部頁面',
   pageLabel: '第',
   mSign: '簽名',
   mStamp: '紅章',
@@ -3141,6 +3219,9 @@ const uiZhTW = {
   useSampleStamp: '範例印章',
   origPhotoLabel: '原始照片 (含白紙與陰影)',
   resultPhotoLabel: '即時透明去背結果',
+  stampTabResult: '透明結果',
+  stampTabSource: '原圖 / 裁切',
+  stampFineTune: '進階微調參數',
   toggleGridBg: '切換格線驗證',
   presetLabel: '光線預設檔',
   presetDaylight: '日光',
@@ -3149,12 +3230,14 @@ const uiZhTW = {
   thresholdLabel: '白紙陰影去背閾值 (越高越乾淨)',
   purityLabel: '印泥純淨度與顯色強化',
   stampFooterTip: '100% 本機 Canvas 像素即時運算，壓在合約格線上絕不留灰方塊',
+  downloadStampPng: '下載透明 PNG',
   stampOnDoc: '一鍵蓋上文件',
   exportModalTitle: '已簽署文件預覽與匯出',
   exportSafeNote: '已於您的瀏覽器本機端高解析合成，全程零上傳、絕不離開此裝置。',
   exportAllPagesNote: '下載 PDF 會完整合併全部 {n} 頁；下載 PNG 為目前瀏覽頁面。',
   printPdf: '列印 / 另存 PDF',
   downloadPdf: '下載 PDF 檔',
+  exportingPdfProgress: '生成第 {current} / {total} 頁…',
   downloadPng: '下載高解析 PNG',
   undoClearBtn: '復原',
   helpIntroTitle: '100% 本機離線・零上傳',
@@ -3185,7 +3268,11 @@ const uiZhTW = {
   toastCustomStamp: '已載入印章照，可裁切、切換光線預設檔或旋轉 90° 微調',
   toastRotated: '已將印章照順時針旋轉 90°',
   toastPdfExported: '已於本機產生並下載 PDF（共 {n} 頁）',
-  toastPngExported: '已於本機下載高解析 PNG'
+  toastPngExported: '已於本機下載高解析 PNG',
+  toastItemDeleted: '已刪除物件',
+  toastUndone: '已復原上一步',
+  toastStampPngDownloaded: '已於本機下載透明印章 PNG',
+  toastAppliedAllPages: '已將選取物件套用至全部 {n} 頁'
 };
 
 const uiLocales = {
@@ -5169,7 +5256,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let selectedItemId = null;
   let nextItemId = 1;
   let savedTray = loadTray();
-  let lastCleared = null;
+  let undoStack = [];
+  const MAX_UNDO = 30;
   let lastExportPdfUrl = null;
   let lastExportPngUrl = null;
   let editingTextItemId = null;
@@ -5205,6 +5293,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const pageIndicatorEl = document.getElementById('pageIndicator');
   const prevPageBtn = document.getElementById('prevPageBtn');
   const nextPageBtn = document.getElementById('nextPageBtn');
+  const applyAllPagesBtn = document.getElementById('applyAllPagesBtn');
+  const stampCompareEl = document.getElementById('stampCompare');
   const trayListEl = document.getElementById('trayList');
   const mTrayListEl = document.getElementById('mTrayList');
   const trayCountEl = document.getElementById('trayCount');
@@ -5226,8 +5316,15 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     return str;
   };
 
-  // ==================== Toast with optional Undo ====================
+  // ==================== Toast with optional Undo (R098 Top Layer) ====================
   let toastTimer = null;
+  function hideToastNow() {
+    toastEl.classList.remove('show');
+    toastUndoBtn.hidden = true;
+    try {
+      if (toastEl.hidePopover && toastEl.matches(':popover-open')) toastEl.hidePopover();
+    } catch { /* ignore */ }
+  }
   function showToast(msg, undoAction, durationMs) {
     toastTextEl.textContent = msg;
     if (undoAction) {
@@ -5235,20 +5332,19 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       toastUndoBtn.textContent = t('undoClearBtn');
       toastUndoBtn.onclick = () => {
         undoAction();
-        toastEl.classList.remove('show');
-        toastUndoBtn.hidden = true;
+        hideToastNow();
       };
     } else {
       toastUndoBtn.hidden = true;
       toastUndoBtn.onclick = null;
     }
+    try {
+      if (toastEl.showPopover && !toastEl.matches(':popover-open')) toastEl.showPopover();
+    } catch { /* ignore */ }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     const delay = typeof durationMs === 'number' ? durationMs : (undoAction ? 5000 : 1800);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('show');
-      toastUndoBtn.hidden = true;
-    }, delay);
+    toastTimer = setTimeout(hideToastNow, delay);
   }
 
   // ==================== Storage Helpers (history.mjs compatible) ====================
@@ -5661,8 +5757,53 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     return itemsByPage[currentPage];
   }
 
-  // ==================== Overlay Item Management ====================
+  // ==================== Overlay Item Management & Undo ====================
+  function cloneAllPages() {
+    const snap = {};
+    for (const [pg, list] of Object.entries(itemsByPage)) {
+      snap[pg] = list.map(it => ({ ...it }));
+    }
+    return snap;
+  }
+
+  function pushUndoSnapshot(preSnapshot) {
+    undoStack.push(preSnapshot || cloneAllPages());
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+  }
+
+  function undoCanvasAction() {
+    if (!undoStack.length) return false;
+    itemsByPage = undoStack.pop();
+    if (selectedItemId && !currentItems().some(it => it.id === selectedItemId)) {
+      selectedItemId = null;
+    }
+    renderOverlayItems();
+    syncApplyAllBtn();
+    showToast(t('toastUndone'));
+    return true;
+  }
+
+  function syncApplyAllBtn() {
+    if (!applyAllPagesBtn) return;
+    applyAllPagesBtn.disabled = !selectedItemId || docMode !== 'pdf' || totalPages <= 1;
+  }
+
+  function resolveSmartPosition(xPct, yPct, wPct) {
+    let x = docMode === 'demo' ? xPct : Math.max(8, Math.min(72, 50 - wPct / 2));
+    let y = docMode === 'demo' ? yPct : 42;
+    const list = currentItems();
+    let tries = 0;
+    while (tries < 12 && list.some(it => Math.abs(it.xPct - x) < 2.2 && Math.abs(it.yPct - y) < 2.2)) {
+      x = Math.min(78, x + 2.5);
+      y = Math.min(84, y + 2.5);
+      tries++;
+    }
+    return { x, y };
+  }
+
   function createItem({ type, src, text, color, xPct, yPct, wPct, aspect }) {
+    pushUndoSnapshot();
+    const pos = resolveSmartPosition(xPct, yPct, wPct);
     const id = 'item-' + (nextItemId++);
     const item = {
       id,
@@ -5670,8 +5811,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       src: src || null,
       text: text || '',
       color: color || '#111827',
-      xPct,
-      yPct,
+      xPct: pos.x,
+      yPct: pos.y,
       wPct,
       aspect: aspect || 1
     };
@@ -5686,12 +5827,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     overlayLayer.querySelectorAll('.doc-item').forEach(el => {
       el.classList.toggle('selected', el.dataset.id === id);
     });
+    syncApplyAllBtn();
   }
 
   function deleteItem(id) {
+    if (!currentItems().some(it => it.id === id)) return;
+    pushUndoSnapshot();
     itemsByPage[currentPage] = currentItems().filter(it => it.id !== id);
     if (selectedItemId === id) selectedItemId = null;
     renderOverlayItems();
+    syncApplyAllBtn();
+    showToast(t('toastItemDeleted'), () => undoCanvasAction());
   }
 
   function renderOverlayItems() {
@@ -5784,6 +5930,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const startY = e.clientY;
     const origXPct = item.xPct;
     const origYPct = item.yPct;
+    const preSnap = cloneAllPages();
 
     function onMove(ev) {
       const dxPct = ((ev.clientX - startX) / rect.width) * 100;
@@ -5799,6 +5946,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onUp);
+      if (Math.abs(item.xPct - origXPct) > 0.2 || Math.abs(item.yPct - origYPct) > 0.2) {
+        pushUndoSnapshot(preSnap);
+      }
     }
 
     el.addEventListener('pointermove', onMove);
@@ -5816,6 +5966,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const rect = paperShell.getBoundingClientRect();
     const startX = e.clientX;
     const origWPct = item.wPct;
+    const preSnap = cloneAllPages();
 
     function onMove(ev) {
       const dxPct = ((ev.clientX - startX) / rect.width) * 100;
@@ -5837,6 +5988,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
       handle.removeEventListener('pointercancel', onUp);
+      if (Math.abs(item.wPct - origWPct) > 0.2) {
+        pushUndoSnapshot(preSnap);
+      }
     }
 
     handle.addEventListener('pointermove', onMove);
@@ -5875,12 +6029,32 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       return;
     }
 
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !isTyping) {
+      if (!document.querySelector('.modal-backdrop.open') && !helpDialog.open) {
+        if (undoCanvasAction()) e.preventDefault();
+      }
+      return;
+    }
+
     if (!selectedItemId) return;
     if (document.querySelector('.modal-backdrop.open') || helpDialog.open) return;
     if (isTyping) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       deleteItem(selectedItemId);
+      return;
+    }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const target = currentItems().find(it => it.id === selectedItemId);
+      if (!target) return;
+      e.preventDefault();
+      pushUndoSnapshot();
+      const step = e.shiftKey ? 2 : 0.5;
+      if (e.key === 'ArrowUp') target.yPct = Math.max(-5, target.yPct - step);
+      if (e.key === 'ArrowDown') target.yPct = Math.min(96, target.yPct + step);
+      if (e.key === 'ArrowLeft') target.xPct = Math.max(-5, target.xPct - step);
+      if (e.key === 'ArrowRight') target.xPct = Math.min(95, target.xPct + step);
+      renderOverlayItems();
     }
   });
 
@@ -5890,8 +6064,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   // ==================== Saved Stamps Tray ====================
   function addToTray(dataUrl, aspect, kind) {
-    savedTray.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, aspect, kind });
-    if (savedTray.length > MAX_TRAY_ITEMS) savedTray.pop();
+    const existingIdx = savedTray.findIndex(item => item.dataUrl === dataUrl);
+    if (existingIdx !== -1) {
+      const [existing] = savedTray.splice(existingIdx, 1);
+      savedTray.unshift(existing);
+    } else {
+      savedTray.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, aspect, kind });
+      if (savedTray.length > MAX_TRAY_ITEMS) savedTray.pop();
+    }
     persistTray();
     renderTray();
   }
@@ -6253,14 +6433,30 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     cropRectEl.style.height = (cropSel.h * 100) + '%';
   }
 
+  function setStampMobileView(view) {
+    if (!stampCompareEl) return;
+    stampCompareEl.dataset.mobileView = view;
+    document.querySelectorAll('#stampViewTabs .seg-btn').forEach(b => {
+      const active = b.dataset.view === view;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  document.querySelectorAll('#stampViewTabs .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => setStampMobileView(btn.dataset.view));
+  });
+
   function setCropMode(enabled) {
     cropActive = enabled;
     cropBar.hidden = !enabled;
     stampSrcFrame.classList.toggle('cropping', enabled);
     if (enabled) {
       cropSel = { x: 0.14, y: 0.14, w: 0.72, h: 0.72 };
+      setStampMobileView('source');
     } else {
       cropSel = null;
+      setStampMobileView('result');
     }
     updateCropRectOverlay();
   }
@@ -6601,6 +6797,21 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     e.target.value = '';
   });
 
+  document.getElementById('stampDownloadPngBtn').addEventListener('click', () => {
+    const trimmed = trimCanvas(stampOutCanvas);
+    if (!trimmed) {
+      showToast(t('toastStampEmpty'));
+      return;
+    }
+    const a = document.createElement('a');
+    a.setAttribute('href', trimmed.dataUrl);
+    a.setAttribute('download', 'SignLocal-Transparent-Stamp.png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(t('toastStampPngDownloaded'));
+  });
+
   document.getElementById('stampInsertBtn').addEventListener('click', () => {
     const trimmed = trimCanvas(stampOutCanvas);
     if (!trimmed) {
@@ -6636,6 +6847,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const textNoteInput = document.getElementById('textNoteInput');
   const textModalHeading = document.getElementById('textModalHeading');
   const textInsertBtn = document.getElementById('textInsertBtn');
+  const textQuickChips = document.getElementById('textQuickChips');
 
   function syncTextColorDots() {
     document.querySelectorAll('#textColorDots .color-dot').forEach(dot => {
@@ -6650,6 +6862,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     textNoteInput.value = existingItem ? existingItem.text : '';
     textNoteColor = existingItem ? existingItem.color : '#111827';
     syncTextColorDots();
+    if (textQuickChips) textQuickChips.hidden = Boolean(editingTextItemId);
     textModalHeading.textContent = t(editingTextItemId ? 'textEditModalTitle' : 'textModalTitle');
     textInsertBtn.textContent = t(editingTextItemId ? 'textUpdateBtn' : 'textInsertBtn');
     openModal('textModal');
@@ -6667,6 +6880,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     if (editingTextItemId) {
       const target = currentItems().find(it => it.id === editingTextItemId);
       if (target) {
+        pushUndoSnapshot();
         target.text = text;
         target.color = textNoteColor;
         target.aspect = aspect;
@@ -6712,6 +6926,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     pageIndicatorEl.textContent = `${currentPage} / ${totalPages}`;
     prevPageBtn.disabled = currentPage <= 1;
     nextPageBtn.disabled = currentPage >= totalPages;
+    syncApplyAllBtn();
   }
 
   async function renderPdfPage(pageNum) {
@@ -6839,21 +7054,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   });
 
   document.getElementById('resetDocBtn').addEventListener('click', () => {
-    const snapshot = currentItems().map(it => ({ ...it }));
-    if (!snapshot.length) return;
-    lastCleared = { page: currentPage, items: snapshot };
+    if (!currentItems().length) return;
+    pushUndoSnapshot();
     itemsByPage[currentPage] = [];
     selectedItemId = null;
     renderOverlayItems();
-    showToast(t('toastCleared'), () => {
-      if (lastCleared) {
-        itemsByPage[lastCleared.page] = lastCleared.items;
-        lastCleared = null;
-        renderOverlayItems();
-        showToast(t('toastRestored'));
-      }
-    });
+    syncApplyAllBtn();
+    showToast(t('toastCleared'), () => undoCanvasAction());
   });
+
+  if (applyAllPagesBtn) {
+    applyAllPagesBtn.addEventListener('click', () => {
+      if (!selectedItemId || docMode !== 'pdf' || totalPages <= 1) return;
+      const source = currentItems().find(it => it.id === selectedItemId);
+      if (!source) return;
+      pushUndoSnapshot();
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === currentPage) continue;
+        if (!itemsByPage[p]) itemsByPage[p] = [];
+        itemsByPage[p].push({ ...source, id: 'item-' + (nextItemId++) });
+      }
+      showToast(t('toastAppliedAllPages', { n: totalPages }), () => undoCanvasAction());
+    });
+  }
 
   // ==================== Zero-Dependency Pure-JS PDF 1.4 Builder ====================
   function base64ToBytes(b64) {
@@ -6974,6 +7197,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   }
 
+  function getExportBaseName() {
+    if (docMode !== 'demo' && docFileNameCustom) {
+      const stem = docFileNameCustom.replace(/\.[^/.]+$/, '').trim();
+      if (stem) return stem + '-signed';
+    }
+    return 'SignLocal-Signed';
+  }
+
   async function openExportPreview() {
     try {
       const outCanvas = await compositeCanvasForPage(docCanvas, currentItems(), pageAspect);
@@ -6984,7 +7215,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       document.getElementById('exportPreviewImg').setAttribute('src', dataUrl);
       const dlLink = document.getElementById('downloadPngLink');
       dlLink.setAttribute('href', dataUrl);
-      dlLink.setAttribute('download', `SignLocal-Signed-P${currentPage}.png`);
+      dlLink.setAttribute('download', `${getExportBaseName()}-P${currentPage}.png`);
       document.getElementById('exportSizeText').textContent = `${outCanvas.width}×${outCanvas.height} · ~${approxKB} KB`;
       updateExportNotes();
       openModal('exportModal');
@@ -7004,6 +7235,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const renderedPages = [];
       const count = docMode === 'pdf' && pdfHandle ? totalPages : 1;
       for (let p = 1; p <= count; p++) {
+        if (count > 1) {
+          pdfBtn.textContent = t('exportingPdfProgress', { current: p, total: count });
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
         let baseCanvas = docCanvas;
         let aspect = pageAspect;
         if (docMode === 'pdf' && pdfHandle) {
@@ -7029,7 +7264,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       lastExportPdfUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.setAttribute('href', lastExportPdfUrl);
-      a.setAttribute('download', 'SignLocal-Signed.pdf');
+      a.setAttribute('download', `${getExportBaseName()}.pdf`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -7037,6 +7272,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     } catch {
       showToast(t('toastPdfError'));
     } finally {
+      pdfBtn.textContent = t('downloadPdf');
       pdfBtn.disabled = false;
     }
   });
@@ -7095,9 +7331,15 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   document.getElementById('addTextBtn').addEventListener('click', () => openTextModal(null));
   document.getElementById('mAddTextBtn').addEventListener('click', () => openTextModal(null));
   document.getElementById('addDateBtn').addEventListener('click', insertTodayDate);
-  document.getElementById('mAddDateBtn').addEventListener('click', insertTodayDate);
   document.getElementById('addCheckBtn').addEventListener('click', insertCheckmark);
-  document.getElementById('mAddCheckBtn').addEventListener('click', insertCheckmark);
+  document.getElementById('quickDateChip').addEventListener('click', () => {
+    insertTodayDate();
+    closeModal('textModal');
+  });
+  document.getElementById('quickCheckChip').addEventListener('click', () => {
+    insertCheckmark();
+    closeModal('textModal');
+  });
   document.getElementById('mOpenTrayBtn').addEventListener('click', () => openModal('trayModal'));
   document.getElementById('exportBtn').addEventListener('click', openExportPreview);
   document.getElementById('mExportBtn').addEventListener('click', openExportPreview);

@@ -37,6 +37,7 @@
 ### 關鍵決策（為何這樣做）
 - `2026-12-25`｜透明紅章演算法｜採紅色主導度 `redness = R - max(G, B)` 搭配日光／室內黃光／高對比預設（黃光模式以 `warmBias = max(0, g - b) * warmShift` 抑制偏黃紙底），取代單純亮度閾值以免疫紙張灰影與暗角；藍／黑章採亮度模式。
 - `2026-12-25`｜非破壞裁切與文字量測｜`stampOrigCanvas` 保留旋轉後原圖（上限 1024px），裁切只存 `stampViewRect`；自由文字以離線 `measureText` 計算 `textWidthRatio`，確保 DOM 預覽與 Canvas PNG／PDF 匯出等比一致。
+- `2026-12-26`｜v005 REVIEW 修繕與手感打磨｜手機底部 Dock 精簡為 4 鍵（日期與 `✓` 收入文字彈窗快捷膠囊）、印章工作室在 `≤900px` 改為單欄放大預覽＋頁籤切換並將兩條工程滑桿摺入 `<details>`、移除主頁 `DEMO` 紅膠囊、`#toast` 升級 `popover="manual"` Top Layer（R098）、補齊畫布多步復原（`Ctrl/⌘+Z` 與刪除 Toast 復原）、智慧錯位落點、原檔名匯出與多頁生成進度、透明印章 PNG 單獨下載，以及多頁 PDF「套用至全部頁面」。
 - `2026-12-25`｜v003 R2 規範與 UI 打磨｜導入共用 Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、補齊 `og:*` 與 `prefers-reduced-motion`、將對比度拉升至 WCAG AA ≥ 4.5:1（`.release` 6.17、`.privacy-badge` 5.21、`#shareBtn` 5.91、`.sig-placeholder` 6.17）、觸控目標 ≥ 44px（小圖示／圓點用偽元素擴充點擊區）、全域錯誤逃生出口、`?`／`Esc`（兩段退出裁切）快捷鍵、1.8s 不擠版 Toast，並補 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`。
 - `2026-12-25`｜PDF 讀寫雙軌｜匯入用本機託管 `pdfjs-dist@3.11.174`（`sw.js` 離線快取）；匯出採零依賴純 JS PDF 1.4 產生器。
 

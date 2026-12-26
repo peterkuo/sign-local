@@ -2,11 +2,11 @@
 
 **[Open SignLocal](https://peterkuo.github.io/sign-local/)** · [Public App Directory](https://peterkuo.github.io/webApps/)
 
-SignLocal (`v003 · Beta`) is a free, ad-free, **100% local & offline** document signing and photo-to-transparent stamp web app for phones, tablets, and desktops. All PDF rendering, handwriting smoothing, stamp background removal, and PNG/PDF export run entirely inside your browser — zero uploads, zero accounts.
+SignLocal (`v005`) is a free, ad-free, **100% local & offline** document signing and photo-to-transparent stamp web app for phones, tablets, and desktops. All PDF rendering, handwriting smoothing, stamp background removal, and PNG/PDF export run entirely inside your browser — zero uploads, zero accounts.
 
 ## Features
 
-- **Photo to Transparent Red Stamp**: Snap or upload a photo of a seal on white paper. A redness-dominance filter (`R - max(G, B)`) with **lighting presets** (Daylight, Warm Light, High Contrast) strips uneven shadows and yellow indoor cast while keeping crisp translucent ink. Includes non-destructive **crop**, blue/dark ink mode, 90° rotation, and grid-line verification.
+- **Photo to Transparent Red Stamp**: Snap or upload a photo of a seal on white paper. A redness-dominance filter (`R - max(G, B)`) with **lighting presets** (Daylight, Warm Light, High Contrast) strips uneven shadows and yellow indoor cast while keeping crisp translucent ink. Includes non-destructive **crop**, blue/dark ink mode, 90° rotation, grid-line verification, and one-click **Save Stamp PNG** download.
 - **Smooth Handwritten Signature Pad**: Pointer-event Bezier smoothing with black, blue, and stamp-red ink, three stroke widths, undo, sample preview, and automatic transparent trimming.
 - **Free Text Notes, Dates & Checkmarks**: Add custom text annotations (name, tax ID, short memo) in black, blue, or stamp-red ink, double-click (or tap `✎`) to edit, drag to position, and resize cleanly with accurate canvas text measurement.
 - **Local PDF & Image Signing**: Open multi-page PDF files (via self-hosted `pdfjs-dist` v3.11.174, Apache-2.0) or images (PNG/JPG/WebP), drag and drop directly onto the canvas, place signatures/stamps/text/dates/checkmarks per page, and resize freely.
@@ -28,7 +28,7 @@ SignLocal (`v003 · Beta`) is a free, ad-free, **100% local & offline** document
 
 ## Languages
 
-All 18 languages (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `pt`, `fr`, `de`, `it`, `ru`, `tr`, `ar`, `hi`, `bn`, `id`, `vi`, `th`) ship with complete app UI, Help, update, install, and license translations, including automatic primary-language fallback and RTL layout for Arabic. `Beta` remains active until physical mobile camera and Dynamic Island safe-area testing is complete.
+All 18 languages (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `pt`, `fr`, `de`, `it`, `ru`, `tr`, `ar`, `hi`, `bn`, `id`, `vi`, `th`) ship with complete app UI, Help, update, install, and license translations, including automatic primary-language fallback and RTL layout for Arabic.
 
 ## Privacy & Analytics
 

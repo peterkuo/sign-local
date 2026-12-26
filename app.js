@@ -110,7 +110,8 @@
   let selectedItemId = null;
   let nextItemId = 1;
   let savedTray = loadTray();
-  let lastCleared = null;
+  let undoStack = [];
+  const MAX_UNDO = 30;
   let lastExportPdfUrl = null;
   let lastExportPngUrl = null;
   let editingTextItemId = null;
@@ -146,6 +147,8 @@
   const pageIndicatorEl = document.getElementById('pageIndicator');
   const prevPageBtn = document.getElementById('prevPageBtn');
   const nextPageBtn = document.getElementById('nextPageBtn');
+  const applyAllPagesBtn = document.getElementById('applyAllPagesBtn');
+  const stampCompareEl = document.getElementById('stampCompare');
   const trayListEl = document.getElementById('trayList');
   const mTrayListEl = document.getElementById('mTrayList');
   const trayCountEl = document.getElementById('trayCount');
@@ -167,8 +170,15 @@
     return str;
   };
 
-  // ==================== Toast with optional Undo ====================
+  // ==================== Toast with optional Undo (R098 Top Layer) ====================
   let toastTimer = null;
+  function hideToastNow() {
+    toastEl.classList.remove('show');
+    toastUndoBtn.hidden = true;
+    try {
+      if (toastEl.hidePopover && toastEl.matches(':popover-open')) toastEl.hidePopover();
+    } catch { /* ignore */ }
+  }
   function showToast(msg, undoAction, durationMs) {
     toastTextEl.textContent = msg;
     if (undoAction) {
@@ -176,20 +186,19 @@
       toastUndoBtn.textContent = t('undoClearBtn');
       toastUndoBtn.onclick = () => {
         undoAction();
-        toastEl.classList.remove('show');
-        toastUndoBtn.hidden = true;
+        hideToastNow();
       };
     } else {
       toastUndoBtn.hidden = true;
       toastUndoBtn.onclick = null;
     }
+    try {
+      if (toastEl.showPopover && !toastEl.matches(':popover-open')) toastEl.showPopover();
+    } catch { /* ignore */ }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     const delay = typeof durationMs === 'number' ? durationMs : (undoAction ? 5000 : 1800);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('show');
-      toastUndoBtn.hidden = true;
-    }, delay);
+    toastTimer = setTimeout(hideToastNow, delay);
   }
 
   // ==================== Storage Helpers (history.mjs compatible) ====================
@@ -602,8 +611,53 @@
     return itemsByPage[currentPage];
   }
 
-  // ==================== Overlay Item Management ====================
+  // ==================== Overlay Item Management & Undo ====================
+  function cloneAllPages() {
+    const snap = {};
+    for (const [pg, list] of Object.entries(itemsByPage)) {
+      snap[pg] = list.map(it => ({ ...it }));
+    }
+    return snap;
+  }
+
+  function pushUndoSnapshot(preSnapshot) {
+    undoStack.push(preSnapshot || cloneAllPages());
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+  }
+
+  function undoCanvasAction() {
+    if (!undoStack.length) return false;
+    itemsByPage = undoStack.pop();
+    if (selectedItemId && !currentItems().some(it => it.id === selectedItemId)) {
+      selectedItemId = null;
+    }
+    renderOverlayItems();
+    syncApplyAllBtn();
+    showToast(t('toastUndone'));
+    return true;
+  }
+
+  function syncApplyAllBtn() {
+    if (!applyAllPagesBtn) return;
+    applyAllPagesBtn.disabled = !selectedItemId || docMode !== 'pdf' || totalPages <= 1;
+  }
+
+  function resolveSmartPosition(xPct, yPct, wPct) {
+    let x = docMode === 'demo' ? xPct : Math.max(8, Math.min(72, 50 - wPct / 2));
+    let y = docMode === 'demo' ? yPct : 42;
+    const list = currentItems();
+    let tries = 0;
+    while (tries < 12 && list.some(it => Math.abs(it.xPct - x) < 2.2 && Math.abs(it.yPct - y) < 2.2)) {
+      x = Math.min(78, x + 2.5);
+      y = Math.min(84, y + 2.5);
+      tries++;
+    }
+    return { x, y };
+  }
+
   function createItem({ type, src, text, color, xPct, yPct, wPct, aspect }) {
+    pushUndoSnapshot();
+    const pos = resolveSmartPosition(xPct, yPct, wPct);
     const id = 'item-' + (nextItemId++);
     const item = {
       id,
@@ -611,8 +665,8 @@
       src: src || null,
       text: text || '',
       color: color || '#111827',
-      xPct,
-      yPct,
+      xPct: pos.x,
+      yPct: pos.y,
       wPct,
       aspect: aspect || 1
     };
@@ -627,12 +681,17 @@
     overlayLayer.querySelectorAll('.doc-item').forEach(el => {
       el.classList.toggle('selected', el.dataset.id === id);
     });
+    syncApplyAllBtn();
   }
 
   function deleteItem(id) {
+    if (!currentItems().some(it => it.id === id)) return;
+    pushUndoSnapshot();
     itemsByPage[currentPage] = currentItems().filter(it => it.id !== id);
     if (selectedItemId === id) selectedItemId = null;
     renderOverlayItems();
+    syncApplyAllBtn();
+    showToast(t('toastItemDeleted'), () => undoCanvasAction());
   }
 
   function renderOverlayItems() {
@@ -725,6 +784,7 @@
     const startY = e.clientY;
     const origXPct = item.xPct;
     const origYPct = item.yPct;
+    const preSnap = cloneAllPages();
 
     function onMove(ev) {
       const dxPct = ((ev.clientX - startX) / rect.width) * 100;
@@ -740,6 +800,9 @@
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onUp);
+      if (Math.abs(item.xPct - origXPct) > 0.2 || Math.abs(item.yPct - origYPct) > 0.2) {
+        pushUndoSnapshot(preSnap);
+      }
     }
 
     el.addEventListener('pointermove', onMove);
@@ -757,6 +820,7 @@
     const rect = paperShell.getBoundingClientRect();
     const startX = e.clientX;
     const origWPct = item.wPct;
+    const preSnap = cloneAllPages();
 
     function onMove(ev) {
       const dxPct = ((ev.clientX - startX) / rect.width) * 100;
@@ -778,6 +842,9 @@
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
       handle.removeEventListener('pointercancel', onUp);
+      if (Math.abs(item.wPct - origWPct) > 0.2) {
+        pushUndoSnapshot(preSnap);
+      }
     }
 
     handle.addEventListener('pointermove', onMove);
@@ -816,12 +883,32 @@
       return;
     }
 
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && !isTyping) {
+      if (!document.querySelector('.modal-backdrop.open') && !helpDialog.open) {
+        if (undoCanvasAction()) e.preventDefault();
+      }
+      return;
+    }
+
     if (!selectedItemId) return;
     if (document.querySelector('.modal-backdrop.open') || helpDialog.open) return;
     if (isTyping) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       deleteItem(selectedItemId);
+      return;
+    }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const target = currentItems().find(it => it.id === selectedItemId);
+      if (!target) return;
+      e.preventDefault();
+      pushUndoSnapshot();
+      const step = e.shiftKey ? 2 : 0.5;
+      if (e.key === 'ArrowUp') target.yPct = Math.max(-5, target.yPct - step);
+      if (e.key === 'ArrowDown') target.yPct = Math.min(96, target.yPct + step);
+      if (e.key === 'ArrowLeft') target.xPct = Math.max(-5, target.xPct - step);
+      if (e.key === 'ArrowRight') target.xPct = Math.min(95, target.xPct + step);
+      renderOverlayItems();
     }
   });
 
@@ -831,8 +918,14 @@
 
   // ==================== Saved Stamps Tray ====================
   function addToTray(dataUrl, aspect, kind) {
-    savedTray.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, aspect, kind });
-    if (savedTray.length > MAX_TRAY_ITEMS) savedTray.pop();
+    const existingIdx = savedTray.findIndex(item => item.dataUrl === dataUrl);
+    if (existingIdx !== -1) {
+      const [existing] = savedTray.splice(existingIdx, 1);
+      savedTray.unshift(existing);
+    } else {
+      savedTray.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), dataUrl, aspect, kind });
+      if (savedTray.length > MAX_TRAY_ITEMS) savedTray.pop();
+    }
     persistTray();
     renderTray();
   }
@@ -1194,14 +1287,30 @@
     cropRectEl.style.height = (cropSel.h * 100) + '%';
   }
 
+  function setStampMobileView(view) {
+    if (!stampCompareEl) return;
+    stampCompareEl.dataset.mobileView = view;
+    document.querySelectorAll('#stampViewTabs .seg-btn').forEach(b => {
+      const active = b.dataset.view === view;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  document.querySelectorAll('#stampViewTabs .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => setStampMobileView(btn.dataset.view));
+  });
+
   function setCropMode(enabled) {
     cropActive = enabled;
     cropBar.hidden = !enabled;
     stampSrcFrame.classList.toggle('cropping', enabled);
     if (enabled) {
       cropSel = { x: 0.14, y: 0.14, w: 0.72, h: 0.72 };
+      setStampMobileView('source');
     } else {
       cropSel = null;
+      setStampMobileView('result');
     }
     updateCropRectOverlay();
   }
@@ -1542,6 +1651,21 @@
     e.target.value = '';
   });
 
+  document.getElementById('stampDownloadPngBtn').addEventListener('click', () => {
+    const trimmed = trimCanvas(stampOutCanvas);
+    if (!trimmed) {
+      showToast(t('toastStampEmpty'));
+      return;
+    }
+    const a = document.createElement('a');
+    a.setAttribute('href', trimmed.dataUrl);
+    a.setAttribute('download', 'SignLocal-Transparent-Stamp.png');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(t('toastStampPngDownloaded'));
+  });
+
   document.getElementById('stampInsertBtn').addEventListener('click', () => {
     const trimmed = trimCanvas(stampOutCanvas);
     if (!trimmed) {
@@ -1577,6 +1701,7 @@
   const textNoteInput = document.getElementById('textNoteInput');
   const textModalHeading = document.getElementById('textModalHeading');
   const textInsertBtn = document.getElementById('textInsertBtn');
+  const textQuickChips = document.getElementById('textQuickChips');
 
   function syncTextColorDots() {
     document.querySelectorAll('#textColorDots .color-dot').forEach(dot => {
@@ -1591,6 +1716,7 @@
     textNoteInput.value = existingItem ? existingItem.text : '';
     textNoteColor = existingItem ? existingItem.color : '#111827';
     syncTextColorDots();
+    if (textQuickChips) textQuickChips.hidden = Boolean(editingTextItemId);
     textModalHeading.textContent = t(editingTextItemId ? 'textEditModalTitle' : 'textModalTitle');
     textInsertBtn.textContent = t(editingTextItemId ? 'textUpdateBtn' : 'textInsertBtn');
     openModal('textModal');
@@ -1608,6 +1734,7 @@
     if (editingTextItemId) {
       const target = currentItems().find(it => it.id === editingTextItemId);
       if (target) {
+        pushUndoSnapshot();
         target.text = text;
         target.color = textNoteColor;
         target.aspect = aspect;
@@ -1653,6 +1780,7 @@
     pageIndicatorEl.textContent = `${currentPage} / ${totalPages}`;
     prevPageBtn.disabled = currentPage <= 1;
     nextPageBtn.disabled = currentPage >= totalPages;
+    syncApplyAllBtn();
   }
 
   async function renderPdfPage(pageNum) {
@@ -1780,21 +1908,29 @@
   });
 
   document.getElementById('resetDocBtn').addEventListener('click', () => {
-    const snapshot = currentItems().map(it => ({ ...it }));
-    if (!snapshot.length) return;
-    lastCleared = { page: currentPage, items: snapshot };
+    if (!currentItems().length) return;
+    pushUndoSnapshot();
     itemsByPage[currentPage] = [];
     selectedItemId = null;
     renderOverlayItems();
-    showToast(t('toastCleared'), () => {
-      if (lastCleared) {
-        itemsByPage[lastCleared.page] = lastCleared.items;
-        lastCleared = null;
-        renderOverlayItems();
-        showToast(t('toastRestored'));
-      }
-    });
+    syncApplyAllBtn();
+    showToast(t('toastCleared'), () => undoCanvasAction());
   });
+
+  if (applyAllPagesBtn) {
+    applyAllPagesBtn.addEventListener('click', () => {
+      if (!selectedItemId || docMode !== 'pdf' || totalPages <= 1) return;
+      const source = currentItems().find(it => it.id === selectedItemId);
+      if (!source) return;
+      pushUndoSnapshot();
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === currentPage) continue;
+        if (!itemsByPage[p]) itemsByPage[p] = [];
+        itemsByPage[p].push({ ...source, id: 'item-' + (nextItemId++) });
+      }
+      showToast(t('toastAppliedAllPages', { n: totalPages }), () => undoCanvasAction());
+    });
+  }
 
   // ==================== Zero-Dependency Pure-JS PDF 1.4 Builder ====================
   function base64ToBytes(b64) {
@@ -1915,6 +2051,14 @@
     }
   }
 
+  function getExportBaseName() {
+    if (docMode !== 'demo' && docFileNameCustom) {
+      const stem = docFileNameCustom.replace(/\.[^/.]+$/, '').trim();
+      if (stem) return stem + '-signed';
+    }
+    return 'SignLocal-Signed';
+  }
+
   async function openExportPreview() {
     try {
       const outCanvas = await compositeCanvasForPage(docCanvas, currentItems(), pageAspect);
@@ -1925,7 +2069,7 @@
       document.getElementById('exportPreviewImg').setAttribute('src', dataUrl);
       const dlLink = document.getElementById('downloadPngLink');
       dlLink.setAttribute('href', dataUrl);
-      dlLink.setAttribute('download', `SignLocal-Signed-P${currentPage}.png`);
+      dlLink.setAttribute('download', `${getExportBaseName()}-P${currentPage}.png`);
       document.getElementById('exportSizeText').textContent = `${outCanvas.width}×${outCanvas.height} · ~${approxKB} KB`;
       updateExportNotes();
       openModal('exportModal');
@@ -1945,6 +2089,10 @@
       const renderedPages = [];
       const count = docMode === 'pdf' && pdfHandle ? totalPages : 1;
       for (let p = 1; p <= count; p++) {
+        if (count > 1) {
+          pdfBtn.textContent = t('exportingPdfProgress', { current: p, total: count });
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
         let baseCanvas = docCanvas;
         let aspect = pageAspect;
         if (docMode === 'pdf' && pdfHandle) {
@@ -1970,7 +2118,7 @@
       lastExportPdfUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.setAttribute('href', lastExportPdfUrl);
-      a.setAttribute('download', 'SignLocal-Signed.pdf');
+      a.setAttribute('download', `${getExportBaseName()}.pdf`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1978,6 +2126,7 @@
     } catch {
       showToast(t('toastPdfError'));
     } finally {
+      pdfBtn.textContent = t('downloadPdf');
       pdfBtn.disabled = false;
     }
   });
@@ -2036,9 +2185,15 @@
   document.getElementById('addTextBtn').addEventListener('click', () => openTextModal(null));
   document.getElementById('mAddTextBtn').addEventListener('click', () => openTextModal(null));
   document.getElementById('addDateBtn').addEventListener('click', insertTodayDate);
-  document.getElementById('mAddDateBtn').addEventListener('click', insertTodayDate);
   document.getElementById('addCheckBtn').addEventListener('click', insertCheckmark);
-  document.getElementById('mAddCheckBtn').addEventListener('click', insertCheckmark);
+  document.getElementById('quickDateChip').addEventListener('click', () => {
+    insertTodayDate();
+    closeModal('textModal');
+  });
+  document.getElementById('quickCheckChip').addEventListener('click', () => {
+    insertCheckmark();
+    closeModal('textModal');
+  });
   document.getElementById('mOpenTrayBtn').addEventListener('click', () => openModal('trayModal'));
   document.getElementById('exportBtn').addEventListener('click', openExportPreview);
   document.getElementById('mExportBtn').addEventListener('click', openExportPreview);
